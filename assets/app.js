@@ -1526,10 +1526,10 @@
       queueFail(o.ref);
       /* الفشل بيفضل في الطابور وبينعاد لوحده من غير ما نضايق العميل برسالة. */
     }
-    function startRelay(withPhotos){
+    function startRelay(includePhotos){
       /* الصور بتروح لوحدها، مش مربوطة بنجاح رسالة الطلب: لو الإيميل اتأخر أو فشل
          الصور لسه بتتحاول، والعميل مش مستني حاجة. */
-      if (withPhotos){
+      if (includePhotos){
         try { sendWithFile(o, frameFiles); } catch (e) {}
       }
       var tg = withPhotos(o, frameFiles).then(function(payload){ return postTelegram(payload); });
