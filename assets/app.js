@@ -1334,7 +1334,8 @@
     form.submit();
   }
 
-  function orderPayload(){
+  function orderPayload(files){
+    files = files || [];
     return {
       ref: makeRef(),
       created: new Date().toISOString(),
@@ -1345,7 +1346,7 @@
       region: region ? region.ar : "",
       shipping: shipFee(),
       freeShipping: freeShip(),
-      photos: frameFiles.map(function(inp){ return inp.files && inp.files[0] ? inp.files[0].name : ""; }).filter(Boolean),
+      photos: files.map(function(inp){ return inp.files && inp.files[0] ? inp.files[0].name : ""; }).filter(Boolean),
       colors: cart.filter(function(it){ return it.t === "ready" || it.t === "poster"; })
         .map(function(it){ return itemLabel(it); }).join(" | "),
       items: cart.map(function(it){ return { item: itemLabel(it), qty: it.q, desc: itemLabel(it) + " · " + itemQtyText(it), price: itemPrice(it), url: itemUrl(it), color: (it.t === "ready" || it.t === "poster") ? (it.c === "white" ? "أبيض" : "أسود") : "" }; }),
@@ -1507,7 +1508,7 @@
     orderErr("");
     var frames = hasFrame();
     var frameFiles = frames ? frameInputs() : [];
-    var o = orderPayload();
+    var o = orderPayload(frameFiles);
     queueAdd(o);
     var waHref = waAsk("استفسار عن أوردر " + o.ref);
     /* التأكيد بيظهر على طول. الإرسال بيتم في الخلفية والعميل مش مستني حاجة. */
