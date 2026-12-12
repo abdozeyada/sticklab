@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ستيك لاب | ستيكرات وبوسترات على ذوقك</title>
+<meta name="description" content="ستيك لاب: باكدجات ستيكرات وبوسترات 20x30 و30x40، ببرواز أو من غيره. الطلب على واتساب، والشحن حسب المنطقة لجميع المحافظات.">
+<meta name="theme-color" content="#0A0A0A">
+<meta property="og:title" content="ستيك لاب | ستيكرات وبوسترات على ذوقك">
+<meta property="og:description" content="باكدجات ستيكرات وبوسترات، والطلب على واتساب.">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="icon" href="assets/img/sl-mark.png">
+<style>
+  :root{
+    --bg:#0A0A0A;
+    --panel:#101010;
+    --ink:#F4F4F4;
+    --muted:#9C9C9C;
+    --line:rgba(255,255,255,.13);
+    --line-2:rgba(255,255,255,.26);
+    --pad:clamp(18px,5.5vw,44px);
+    --sans:'IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',sans-serif;
+    --ease:cubic-bezier(.16,.84,.24,1);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:var(--sans);font-weight:400;
+    line-height:1.85;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.5;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.045'/%3E%3C/svg%3E");
+  }
+  img{max-width:100%;display:block}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  .wrap{width:100%;max-width:1180px;margin-inline:auto;padding-inline:var(--pad)}
+  .en{direction:ltr;unicode-bidi:isolate}
+  .latin{font-weight:600;letter-spacing:.2em;text-transform:uppercase;font-size:10.5px;direction:ltr;unicode-bidi:isolate}
+  :focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+  /* ---------- top bar ---------- */
+  .top{
+    position:sticky;top:0;z-index:40;
+    background:rgba(10,10,10,.86);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);
+    transition:background .5s ease,border-color .5s ease;
+  }
+  .top.stuck{background:rgba(8,8,8,.97);border-bottom-color:var(--line-2)}
+  .top-in{display:flex;align-items:center;gap:14px;height:52px}
+  .brand{display:inline-flex;align-items:center;gap:9px;flex:none}
+  .brand img{width:26px;height:auto}
+  .brand span{font-weight:700;font-size:12.5px;letter-spacing:.24em;direction:ltr}
+  .links{display:flex;gap:clamp(12px,3vw,26px);margin-inline-start:auto;font-size:12.5px;color:var(--muted)}
+  .links a{position:relative;padding-block:4px;transition:color .3s ease}
+  .links a::after{content:"";position:absolute;inset-inline:0;bottom:0;height:1px;background:#fff;transform:scaleX(0);transform-origin:right;transition:transform .45s var(--ease)}
+  .links a:hover{color:var(--ink)}
+  .links a:hover::after{transform:scaleX(1)}
+  .acts{display:flex;align-items:center;gap:8px;margin-inline-start:auto;flex:none}
+  .links + .acts{margin-inline-start:clamp(10px,2vw,20px)}
+  .ico{
+    width:34px;height:34px;border-radius:50%;flex:none;
+    display:inline-flex;align-items:center;justify-content:center;
+    border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.05);
+    transition:background .35s ease,border-color .35s ease,transform .35s ease;
+  }
+  .ico svg{width:15px;height:15px}
+  .ico:hover{background:rgba(255,255,255,.14);border-color:#fff;transform:translateY(-1px)}
+  @media (max-width:700px){
+    .links{display:none}
+    .top-in{height:48px;gap:10px}
+    .ico{width:32px;height:32px}
+    .ico svg{width:14.5px;height:14.5px}
+  }
+
+  /* ---------- hero ---------- */
+  .hero{position:relative;z-index:2;padding-block:clamp(46px,9vw,92px) clamp(40px,7vw,76px)}
+  .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(28px,5vw,64px);align-items:center}
+  .kicker{display:flex;align-items:center;gap:10px;margin:0 0 22px;color:var(--muted)}
+  .kicker i{width:6px;height:6px;border-radius:50%;background:#fff;display:block;flex:none}
+  h1{
+    margin:0;font-weight:700;font-size:clamp(34px,7.2vw,74px);
+    line-height:1.16;letter-spacing:-.01em;
+  }
+  h1 .out{display:block;color:transparent;-webkit-text-stroke:1.2px rgba(255,255,255,.82)}
+  .lede{margin:24px 0 0;max-width:46ch;color:#C9C9C9;font-size:clamp(14.5px,1.6vw,17px)}
+  .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:9px;
+    padding:14px 24px;border-radius:999px;font-size:13.5px;font-weight:600;
+    border:1px solid transparent;
+    transition:transform .4s var(--ease),background .35s ease,border-color .35s ease,color .35s ease;
+  }
+  .btn svg{width:15px;height:15px;flex:none}
+  .btn.solid{background:#fff;color:#0A0A0A}
+  .btn.solid:hover{transform:translateY(-2px);background:#E9E9E9}
+  .btn.ghost{border-color:var(--line-2);color:var(--ink)}
+  .btn.ghost:hover{transform:translateY(-2px);border-color:#fff;background:rgba(255,255,255,.06)}
+  .btn.sm{padding:11px 16px;font-size:12.5px;border-radius:10px}
+  .hero-art{position:relative;margin:0}
+  .hero-art img{width:100%;aspect-ratio:4/5;object-fit:cover;border:1px solid var(--line-2);transform:rotate(-1.4deg)}
+  .hero-art .stamp{
+    position:absolute;inset-inline-start:-10px;bottom:-16px;
+    background:#0A0A0A;border:1px solid var(--line-2);
+    padding:9px 13px;display:flex;align-items:center;gap:8px;
+    transform:rotate(-1.4deg);
+  }
+  .hero-art .stamp img{width:22px;border:0;transform:none;aspect-ratio:auto}
+  .hero-art .stamp span{font-size:10px;letter-spacing:.18em;direction:ltr;color:#DADADA}
+
+  /* ---------- marquee ---------- */
+  .marquee{position:relative;z-index:2;overflow:hidden;border-block:1px solid var(--line);padding-block:13px;background:#0C0C0C}
+  .marquee-track{display:flex;width:max-content;animation:slide 34s linear infinite}
+  .marquee-track span{
+    display:inline-flex;align-items:center;gap:18px;padding-inline:18px;
+    font-size:11.5px;letter-spacing:.16em;color:#B9B9B9;white-space:nowrap;
+  }
+  .marquee-track b{font-weight:400;color:#5E5E5E}
+  @keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+  /* ---------- sections ---------- */
+  .sec{position:relative;z-index:2;padding-block:clamp(62px,10vw,110px)}
+  .sec + .sec{border-top:1px solid var(--line)}
+  .sec-h{margin-bottom:clamp(28px,4vw,44px);max-width:56ch}
+  .sec-h .num{display:block;color:#6E6E6E;margin-bottom:12px}
+  .sec-h h2{margin:0;font-size:clamp(25px,4.4vw,40px);font-weight:700;line-height:1.3}
+  .sec-h p{margin:14px 0 0;color:var(--muted);font-size:14.5px}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:clamp(14px,2vw,22px)}
+  .card{
+    border:1px solid var(--line);background:var(--panel);
+    display:flex;flex-direction:column;
+    transition:border-color .45s ease,transform .45s var(--ease);
+  }
+  .card:hover{border-color:var(--line-2);transform:translateY(-4px)}
+  .media{position:relative;overflow:hidden;background:#0D0D0D}
+  .media img{width:100%;aspect-ratio:4/5;object-fit:cover;transition:transform 1.1s var(--ease);filter:grayscale(1) contrast(1.03)}
+  .card:hover .media img{transform:scale(1.045)}
+  .tag{
+    position:absolute;top:10px;inset-inline-start:10px;
+    background:#0A0A0A;border:1px solid var(--line-2);
+    font-size:10px;letter-spacing:.14em;padding:4px 9px;color:#E2E2E2;
+  }
+  .panel{aspect-ratio:4/5;display:grid;place-items:center;position:relative;background:#0D0D0D}
+  .panel .dim{font-weight:700;font-size:clamp(26px,3.2vw,34px);letter-spacing:.02em;direction:ltr;color:#EDEDED}
+  .panel .sub{position:absolute;bottom:14px;inset-inline:0;text-align:center;font-size:10.5px;letter-spacing:.18em;color:#7C7C7C}
+  .panel.framed::before{
+    content:"";position:absolute;inset:14%;border:6px solid #2B2B2B;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 24px 60px -30px #000;
+  }
+  .body{padding:16px 15px 17px;display:flex;flex-direction:column;gap:12px;flex:1}
+  .name{display:flex;flex-direction:column;gap:3px}
+  .name h3{margin:0;font-size:15.5px;font-weight:600;line-height:1.45}
+  .name .en{font-size:11px;color:#8A8A8A;letter-spacing:.06em}
+  .price{display:flex;align-items:baseline;gap:6px;font-weight:700;font-size:21px;letter-spacing:.01em}
+  .price small{font-weight:400;font-size:11.5px;color:#8A8A8A}
+  .note{margin:0;font-size:11.5px;color:#8A8A8A;line-height:1.65}
+  .note b{color:#DDD;font-weight:600}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .seg.one{grid-template-columns:1fr}
+  .seg button{
+    border:1px solid var(--line);padding:9px 6px;font-size:11.5px;color:#B5B5B5;
+    display:flex;flex-direction:column;align-items:center;gap:1px;
+    transition:border-color .3s ease,background .3s ease,color .3s ease;
+  }
+  .seg button b{font-weight:600;font-size:12px;color:#EDEDED}
+  .seg button[aria-pressed="true"]{border-color:#fff;background:rgba(255,255,255,.09);color:#fff}
+  .qty{display:flex;align-items:center;border:1px solid var(--line);width:max-content}
+  .qty button{width:34px;height:34px;display:grid;place-items:center;font-size:16px;color:#CFCFCF;transition:background .25s ease,color .25s ease}
+  .qty button:hover{background:rgba(255,255,255,.1);color:#fff}
+  .qty .val{min-width:38px;text-align:center;font-size:13.5px;font-weight:600}
+  .tot{margin-inline-start:auto;font-size:14px;font-weight:600}
+  .acts2{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:auto}
+  .acts2 .btn{width:100%}
+  .acts2 .add{border:1px solid var(--line-2);border-radius:10px;padding:11px 13px;font-size:12.5px;color:#DDD;transition:border-color .3s ease,background .3s ease}
+  .acts2 .add:hover{border-color:#fff;background:rgba(255,255,255,.07)}
+
+  /* ---------- shipping ---------- */
+  .ship-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(228px,1fr));gap:10px}
+  .region{
+    display:flex;align-items:center;justify-content:space-between;gap:14px;
+    border:1px solid var(--line);background:var(--panel);padding:16px 17px;text-align:start;
+    transition:border-color .35s ease,background .35s ease,transform .35s var(--ease);
+  }
+  .region:hover{border-color:var(--line-2);transform:translateY(-2px)}
+  .region[aria-pressed="true"]{border-color:#fff;background:rgba(255,255,255,.07)}
+  .region .r-name{font-size:13.5px;line-height:1.5}
+  .region .r-fee{font-weight:700;font-size:16px;white-space:nowrap}
+  .region .r-fee small{font-weight:400;font-size:11px;color:#9A9A9A;margin-inline-start:3px}
+  .ship-note{margin:16px 0 0;color:var(--muted);font-size:12.5px}
+  .ship-pick{margin:22px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:13px;color:#C9C9C9}
+  .ship-pick b{color:#fff}
+  .ship-pick .btn{padding:10px 16px;font-size:12.5px}
+
+  /* ---------- how ---------- */
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:clamp(14px,2vw,22px)}
+  .step{border:1px solid var(--line);padding:22px 20px;background:var(--panel)}
+  .step b{display:block;font-size:10.5px;letter-spacing:.2em;color:#6E6E6E;margin-bottom:12px;direction:ltr}
+  .step h3{margin:0 0 8px;font-size:16px;font-weight:600}
+  .step p{margin:0;color:var(--muted);font-size:13.5px}
+
+  /* ---------- footer ---------- */
+  footer{position:relative;z-index:2;border-top:1px solid var(--line);padding-block:44px 40px;background:#080808}
+  .foot{display:flex;flex-wrap:wrap;gap:26px;align-items:center;justify-content:space-between}
+  .foot .brand img{width:34px}
+  .foot-links{display:flex;flex-wrap:wrap;gap:18px;font-size:12.5px;color:#B9B9B9}
+  .foot-links a{display:inline-flex;align-items:center;gap:7px;transition:color .3s ease}
+  .foot-links a:hover{color:#fff}
+  .foot-links svg{width:14px;height:14px}
+  .fine{margin-top:26px;font-size:11.5px;color:#6A6A6A;display:flex;flex-wrap:wrap;gap:8px 18px}
+
+  /* ---------- cart ---------- */
+  .cartbar{
+    position:fixed;inset-inline:0;bottom:0;z-index:50;
+    display:flex;align-items:center;gap:12px;
+    padding:11px var(--pad) calc(11px + env(safe-area-inset-bottom));
+    background:rgba(12,12,12,.97);border-top:1px solid var(--line-2);
+    backdrop-filter:blur(12px);
+    transform:translateY(115%);transition:transform .5s var(--ease);
+  }
+  .cartbar.on{transform:translateY(0)}
+  .cartbar .sum{display:flex;flex-direction:column;line-height:1.35}
+  .cartbar .sum b{font-size:13.5px}
+  .cartbar .sum span{font-size:11.5px;color:var(--muted)}
+  .cartbar .btn{margin-inline-start:auto;padding:12px 20px;font-size:13px}
+  .drawer{
+    position:fixed;inset:0;z-index:60;display:grid;grid-template-rows:1fr auto;
+    background:rgba(6,6,6,.72);backdrop-filter:blur(4px);
+    opacity:0;pointer-events:none;transition:opacity .4s ease;
+  }
+  .drawer.on{opacity:1;pointer-events:auto}
+  .drawer-in{
+    align-self:end;background:#0C0C0C;border-top:1px solid var(--line-2);
+    max-height:88vh;overflow:auto;
+    transform:translateY(24px);transition:transform .5s var(--ease);
+    padding:20px var(--pad) calc(22px + env(safe-area-inset-bottom));
+  }
+  .drawer.on .drawer-in{transform:translateY(0)}
+  .drawer-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+  .drawer-h h3{margin:0;font-size:17px;font-weight:700}
+  .drawer-h button{width:34px;height:34px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;font-size:17px;line-height:1}
+  .line{display:grid;grid-template-columns:1fr auto;gap:10px;padding:13px 0;border-top:1px solid var(--line)}
+  .line .l{display:flex;flex-direction:column;gap:2px}
+  .line .l b{font-size:13.5px;font-weight:600}
+  .line .l span{font-size:11.5px;color:var(--muted)}
+  .line .r{display:flex;align-items:center;gap:10px}
+  .line .q{display:flex;align-items:center;border:1px solid var(--line)}
+  .line .q button{width:28px;height:28px;display:grid;place-items:center;color:#CFCFCF}
+  .line .q span{min-width:26px;text-align:center;font-size:12.5px}
+  .line .x{font-size:11px;color:#7C7C7C;text-decoration:underline;align-self:flex-start;padding:2px 0}
+  .line .p{font-size:13px;font-weight:600;min-width:62px;text-align:end}
+  .empty{color:var(--muted);font-size:13.5px;padding:20px 0;border-top:1px solid var(--line)}
+  .drawer-f{border-top:1px solid var(--line-2);margin-top:8px;padding-top:16px;display:flex;flex-direction:column;gap:11px}
+  .drawer-f .row{display:flex;justify-content:space-between;align-items:baseline;font-size:13.5px;color:#C9C9C9}
+  .drawer-f .row.total{border-top:1px solid var(--line);padding-top:11px;color:#fff}
+  .drawer-f .row.total b{font-size:17px}
+  .drawer-f select{
+    width:100%;background:#141414;color:#EDEDED;border:1px solid var(--line-2);
+    padding:12px 13px;font:inherit;font-size:13px;border-radius:2px;
+  }
+  .drawer-f small{color:#7C7C7C;font-size:11.5px}
+  .img-note{margin:0;border:1px solid var(--line-2);background:rgba(255,255,255,.05);padding:10px 12px;font-size:12px;line-height:1.6;color:#E4E4E4}
+  .img-note b{color:#fff}
+  .drawer-f .btn{width:100%}
+
+  /* ---------- motion ---------- */
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity 1s ease,transform 1.2s var(--ease)}
+  .reveal.in{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){
+    .reveal{opacity:1!important;transform:none!important}
+    .marquee-track{animation:none!important}
+    .card:hover,.btn:hover,.region:hover{transform:none!important}
+  }
+  @media (max-width:900px){
+    .hero-grid{grid-template-columns:1fr}
+    .hero-art{order:-1;max-width:440px}
+    .hero-art img{aspect-ratio:5/4}
+    .hero-art .stamp{bottom:-14px}
+  }
+</style>
+</head>
+<body id="top">
+
+<header class="top" id="topbar">
+  <div class="wrap top-in">
+    <a class="brand" href="#top" aria-label="ستيك لاب">
+      <img src="assets/img/sl-mark.png" alt="">
+      <span>STICKLAB</span>
+    </a>
+    <nav class="links" aria-label="أقسام الموقع">
+      <a href="#stickers">الستيكرات</a>
+      <a href="#posters">البوسترات</a>
+      <a href="#shipping">الشحن</a>
+      <a href="#order">الطلب</a>
+    </nav>
+    <div class="acts">
+      <a class="ico" href="https://www.instagram.com/sticklab_eg/" target="_blank" rel="noopener" aria-label="إنستجرام ستيك لاب" title="sticklab_eg">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.3" y="3.3" width="17.4" height="17.4" rx="5.1"/><circle cx="12" cy="12" r="4.05"/><circle cx="17.15" cy="6.85" r="1.05" fill="currentColor" stroke="none"/></svg>
+      </a>
+      <a class="ico" href="https://wa.me/201125874109" target="_blank" rel="noopener" aria-label="واتساب ستيك لاب" title="WhatsApp">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 11.7c0 4.7-3.8 8.4-8.5 8.4-1.4 0-2.8-.4-4-1l-4.6 1.4 1.4-4.3a8.4 8.4 0 1 1 15.7-4.5Z"/></svg>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="kicker latin"><i></i>Sticker studio · Egypt</p>
+        <h1>ستيكرات وبوسترات<span class="out">على ذوقك</span></h1>
+        <p class="lede">باكدجات ستيكرات للابتوب والعربية وأي حاجة، وبوسترات ببرواز بمقاس ⁦20×30⁩ و⁦30×40⁩. الطلب كله بيتم على واتساب، والشحن حسب المنطقة.</p>
+        <div class="cta">
+          <a class="btn solid" id="heroWa" href="https://wa.me/201125874109" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 11.7c0 4.7-3.8 8.4-8.5 8.4-1.4 0-2.8-.4-4-1l-4.6 1.4 1.4-4.3a8.4 8.4 0 1 1 15.7-4.5Z"/></svg>
+            اطلب على واتساب
+          </a>
+          <a class="btn ghost" href="#stickers">شوف المنتجات</a>
+        </div>
+      </div>
+      <figure class="hero-art reveal">
+        <img src="assets/img/hero-box.jpg" alt="بوكس ستيكرات من ستيك لاب" loading="eager">
+        <div class="stamp"><img src="assets/img/sl-mark.png" alt=""><span>STICKLAB · HANDMADE</span></div>
+      </figure>
+    </div>
+  </section>
+
+  <div class="marquee" aria-hidden="true"><div class="marquee-track" id="mq"></div></div>
+
+  <section class="sec" id="stickers">
+    <div class="wrap">
+      <header class="sec-h reveal">
+        <span class="num latin">01 / Sticker packs</span>
+        <h2>باكدجات ستيكرات</h2>
+        <p>اختار عدد الستيكرات، والسعر للباكدج كامل. لو عايز كمية أكبر من 15، السعر بيتحسب للستيكرة.</p>
+      </header>
+      <div class="grid" id="gridStickers"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="posters">
+    <div class="wrap">
+      <header class="sec-h reveal">
+        <span class="num latin">02 / Custom framed posters</span>
+        <h2>بوسترات ببرواز بتصميمك</h2>
+        <p>كل بوستر بيتعمل بتصميمك أنت، وببرواز. اختار المقاس ⁦20×30⁩ أو ⁦30×40⁩، ابعت الأوردر على واتساب، وبعدها ابعت الصورة اللي عايزها على نفس الشات وإحنا ننفذها.</p>
+      </header>
+      <div class="grid" id="gridPosters"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="shipping">
+    <div class="wrap">
+      <header class="sec-h reveal">
+        <span class="num latin">03 / Shipping</span>
+        <h2>الشحن</h2>
+        <p>الشحن بيتحسب حسب المنطقة. اختار منطقتك، والسعر هيتضاف على الأوردر في رسالة الواتساب.</p>
+      </header>
+      <div class="ship-grid" id="shipGrid"></div>
+      <p class="ship-note reveal">الأسعار للشحن لكل أوردر. لو منطقتك مش واضحة في القائمة، كلّمنا على واتساب وبنظبطها معاك.</p>
+      <p class="ship-pick reveal" id="shipPick"></p>
+    </div>
+  </section>
+
+  <section class="sec" id="order">
+    <div class="wrap">
+      <header class="sec-h reveal">
+        <span class="num latin">04 / How to order</span>
+        <h2>إزاي تطلب</h2>
+        <p>مفيش دفع أونلاين على الموقع. بتختار، والطلب بيوصلنا على واتساب جاهز بالتفاصيل والشحن.</p>
+      </header>
+      <div class="steps">
+        <div class="step reveal"><b>Step 01</b><h3>اختار المنتج</h3><p>حدد الباكدج أو مقاس البوستر والبرواز، والكمية.</p></div>
+        <div class="step reveal"><b>Step 02</b><h3>اختار منطقتك</h3><p>سعر الشحن بيتحدد حسب المنطقة، وبيتحسب معاك في نفس الرسالة.</p></div>
+        <div class="step reveal"><b>Step 03</b><h3>ابعت الصورة</h3><p>البوسترات كلها كاستم: بعد ما تبعت الأوردر، ابعت صورة البوستر على نفس شات الواتساب.</p></div>
+        <div class="step reveal"><b>Step 04</b><h3>ابعت على واتساب</h3><p>الزرار بيفتح واتساب وبرسالة فيها طلبك والشحن، أو ابعت السلة كلها مرة واحدة.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <a class="brand" href="#top"><img src="assets/img/sl-mark.png" alt=""><span>STICKLAB</span></a>
+      <div class="foot-links">
+        <a href="https://www.instagram.com/sticklab_eg/" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.3" y="3.3" width="17.4" height="17.4" rx="5.1"/><circle cx="12" cy="12" r="4.05"/><circle cx="17.15" cy="6.85" r="1.05" fill="currentColor" stroke="none"/></svg>
+          <span dir="ltr">@sticklab_eg</span>
+        </a>
+        <a href="https://wa.me/201125874109" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 11.7c0 4.7-3.8 8.4-8.5 8.4-1.4 0-2.8-.4-4-1l-4.6 1.4 1.4-4.3a8.4 8.4 0 1 1 15.7-4.5Z"/></svg>
+          <span dir="ltr">+20 112 587 4109</span>
+        </a>
+      </div>
+    </div>
+    <div class="fine">
+      <span>ستيك لاب · STICKLAB</span>
+      <span>الشحن حسب المنطقة</span>
+      <span>صفحة شخصية: <a href="https://abdozeyada.github.io/" target="_blank" rel="noopener" style="text-decoration:underline">عبدالرحمن زياد</a></span>
+    </div>
+  </div>
+</footer>
+
+<div class="cartbar" id="cartbar" aria-hidden="true">
+  <div class="sum"><b id="cartCount">السلة فاضية</b><span id="cartTotal">0 ج.م</span></div>
+  <button class="btn solid" id="openCart">اعرض السلة</button>
+</div>
+
+<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="السلة" aria-hidden="true">
+  <div></div>
+  <div class="drawer-in">
+    <div class="drawer-h">
+      <h3>السلة</h3>
+      <button id="closeCart" aria-label="اقفل السلة">×</button>
+    </div>
+    <div id="cartLines"></div>
+    <div class="drawer-f">
+      <label for="regionSel" style="font-size:12.5px;color:#B5B5B5">منطقتك للشحن</label>
+      <select id="regionSel">
+        <option value="">اختار المنطقة</option>
+      </select>
+      <p class="img-note" id="imgNote" hidden><b>في السلة بوستر كاستم.</b> بعد ما تبعت الرسالة، ابعت صورة البوستر على نفس شات الواتساب.</p>
+      <div class="row"><span>المنتجات</span><span id="cartSum">0 ج.م</span></div>
+      <div class="row"><span>الشحن</span><span id="cartShip">حسب المنطقة</span></div>
+      <div class="row total"><span>الإجمالي</span><b id="cartGrand">0 ج.م</b></div>
+      <a class="btn solid" id="sendCart" href="https://wa.me/201125874109" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 11.7c0 4.7-3.8 8.4-8.5 8.4-1.4 0-2.8-.4-4-1l-4.6 1.4 1.4-4.3a8.4 8.4 0 1 1 15.7-4.5Z"/></svg>
+        ابعت الأوردر على واتساب
+      </a>
+      <small>الشحن حسب المنطقة، ومفيش دفع على الموقع.</small>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var WA = "201125874109";
+  var CUR = "ج.م";
+
+  var REGIONS = [
+    {id:"delta", ar:"القاهرة والجيزة والدلتا والإسكندرية والزقازيق", fee:100},
+    {id:"canal", ar:"مدن القناة", fee:125},
+    {id:"north", ar:"شمال الصعيد", fee:140},
+    {id:"south", ar:"جنوب الصعيد", fee:165}
+  ];
+
+  var PRODUCTS = [
+    {id:"s5", group:"stickers", ar:"باكدج 5 ستيكرات", en:"Pack of 5 stickers",
+     img:"assets/img/sheets.jpg", alt:"شيتات ستيكرات من ستيك لاب", price:35, min:1},
+    {id:"s10", group:"stickers", ar:"باكدج 10 ستيكرات", en:"Pack of 10 stickers",
+     img:"assets/img/pack-custom.jpg", alt:"بوكس ستيكرات من ستيك لاب", price:65, min:1},
+    {id:"s15", group:"stickers", ar:"باكدج 15 ستيكرة", en:"Pack of 15 stickers",
+     img:"assets/img/pack-work.jpg", alt:"تجهيز ستيكرات في بوكس", price:100, min:1},
+    {id:"smore", group:"stickers", ar:"أكتر من 15 ستيكرة", en:"16+ stickers",
+     img:"assets/img/pack-team.jpg", alt:"فريق ستيك لاب بيجهز الأوردرات", price:5, min:16, per:true},
+    {id:"p2030f", group:"posters", ar:"بوستر ⁦20×30⁩ ببرواز", en:"20 x 30 framed",
+     panel:"framed", dim:"20 × 30", sub:"FRAMED", price:250, min:1, custom:true},
+    {id:"p3040f", group:"posters", ar:"بوستر ⁦30×40⁩ ببرواز", en:"30 x 40 framed",
+     panel:"framed", dim:"30 × 40", sub:"FRAMED", price:350, min:1, custom:true}
+  ];
+
+  var byId = {};
+  PRODUCTS.forEach(function(p){ byId[p.id] = p; });
+  var region = null;
+
+  function money(n){ return n + " " + CUR; }
+
+  var words = ["ستيكرات", "بوسترات كاستم", "تصميمك أنت", "شحن لجميع المحافظات", "STICKLAB"];
+  var mq = document.getElementById("mq"), chunk = "";
+  words.forEach(function(w){ chunk += '<span>' + w + ' <b>✦</b></span>'; });
+  mq.innerHTML = chunk + chunk;
+
+  function itemLine(p, q){
+    var tail = p.per ? " × " + q + " ستيكرة" : " × " + q;
+    var kind = p.custom ? " (كاستم بتصميمك)" : "";
+    return "• " + p.ar + kind + tail + " = " + (p.price * q) + " " + CUR;
+  }
+  function waLink(items, intro){
+    var lines = [intro], sub = 0, poster = false;
+    items.forEach(function(it){
+      var p = byId[it.id];
+      lines.push(itemLine(p, it.q));
+      sub += p.price * it.q;
+      if (p.custom) poster = true;
+    });
+    lines.push("");
+    lines.push("إجمالي المنتجات: " + money(sub));
+    if (poster) lines.push("البوستر كاستم: هبعت الصورة المطلوبة على نفس الشات بعد الرسالة دي.");
+    if (region){
+      lines.push("الشحن: " + money(region.fee) + " (" + region.ar + ")");
+      lines.push("الإجمالي مع الشحن: " + money(sub + region.fee));
+    } else {
+      lines.push("الشحن: حسب المنطقة (هحدد منطقتي معاك)");
+    }
+    return "https://wa.me/" + WA + "?text=" + encodeURIComponent(lines.join("\n"));
+  }
+  var INTRO_ONE = "أهلاً ستيك لاب، عايز أطلب:";
+  var INTRO_CART = "أهلاً ستيك لاب، عايز أطلب الأوردر ده:";
+
+  function card(p){
+    var el = document.createElement("article");
+    el.className = "card reveal";
+    var media = p.img
+      ? '<div class="media"><img src="' + p.img + '" alt="' + p.alt + '" loading="lazy">' +
+        (p.custom ? '<span class="tag">كاستم</span>' : '') + '</div>'
+      : '<div class="media"><div class="panel ' + p.panel + '"><span class="dim">' + p.dim +
+        '</span><span class="sub">' + p.sub + '</span></div>' +
+        (p.custom ? '<span class="tag">كاستم</span>' : '') + '</div>';
+
+    var priceBlock = '<div class="price">' + p.price + ' ' + CUR +
+      (p.per ? '<small>للستيكرة · من 16 ستيكرة</small>' : '') + '</div>' +
+      (p.custom ? '<p class="note"><b>بتصميمك أنت.</b> ابعت صورة البوستر على واتساب بعد الأوردر.</p>' : '');
+
+    el.innerHTML = media +
+      '<div class="body">' +
+        '<div class="name"><h3>' + p.ar + '</h3><p class="en">' + p.en + '</p></div>' +
+        priceBlock +
+        '<div class="qty">' +
+          '<button type="button" data-d="-1" aria-label="قلل الكمية">−</button>' +
+          '<span class="val" data-qty>' + p.min + '</span>' +
+          '<button type="button" data-d="1" aria-label="زود الكمية">+</button>' +
+          '<span class="tot" data-tot>' + money(p.price * p.min) + '</span>' +
+        '</div>' +
+        '<div class="acts2">' +
+          '<a class="btn solid sm" data-order href="#" target="_blank" rel="noopener">اطلب على واتساب</a>' +
+          '<button class="add" type="button" data-add>ضيف للسلة</button>' +
+        '</div>' +
+      '</div>';
+
+    var q = p.min;
+    var qtyEl = el.querySelector("[data-qty]");
+    var totEl = el.querySelector("[data-tot]");
+    var orderEl = el.querySelector("[data-order]");
+
+    function paint(){
+      qtyEl.textContent = q;
+      totEl.textContent = money(p.price * q);
+      orderEl.setAttribute("href", waLink([{id:p.id, q:q}], INTRO_ONE));
+    }
+    el.querySelectorAll("[data-d]").forEach(function(b){
+      b.addEventListener("click", function(){
+        q = Math.max(p.min, q + parseInt(b.getAttribute("data-d"), 10));
+        paint();
+      });
+    });
+    el.querySelector("[data-add]").addEventListener("click", function(){ addToCart(p.id, q); });
+    paint();
+    return el;
+  }
+
+  var shipGrid = document.getElementById("shipGrid");
+  var shipPick = document.getElementById("shipPick");
+  var regionSel = document.getElementById("regionSel");
+
+  REGIONS.forEach(function(r){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "region reveal";
+    b.setAttribute("data-region", r.id);
+    b.setAttribute("aria-pressed", "false");
+    b.innerHTML = '<span class="r-name">' + r.ar + '</span><span class="r-fee">' + r.fee +
+                  '<small>' + CUR + '</small></span>';
+    b.addEventListener("click", function(){ setRegion(r.id); });
+    shipGrid.appendChild(b);
+
+    var o = document.createElement("option");
+    o.value = r.id;
+    o.textContent = r.ar + " · " + money(r.fee);
+    regionSel.appendChild(o);
+  });
+
+  function setRegion(id){
+    region = REGIONS.filter(function(r){ return r.id === id; })[0] || null;
+    shipGrid.querySelectorAll("[data-region]").forEach(function(b){
+      b.setAttribute("aria-pressed", String(!!region && b.getAttribute("data-region") === region.id));
+    });
+    regionSel.value = region ? region.id : "";
+    shipPick.innerHTML = region
+      ? 'الشحن لمنطقتك: <b>' + money(region.fee) + '</b> · ' + region.ar
+      : 'لسه مختارتش منطقة. اختار من فوق، أو من جوه السلة، والشحن هيتحسب في رسالة الواتساب.';
+    repaintAll();
+  }
+  regionSel.addEventListener("change", function(){ setRegion(regionSel.value); });
+
+  var cart = [];
+  var bar = document.getElementById("cartbar");
+  var drawer = document.getElementById("drawer");
+  var countEl = document.getElementById("cartCount");
+  var totalEl = document.getElementById("cartTotal");
+  var sumEl = document.getElementById("cartSum");
+  var shipEl = document.getElementById("cartShip");
+  var grandEl = document.getElementById("cartGrand");
+  var linesEl = document.getElementById("cartLines");
+  var sendEl = document.getElementById("sendCart");
+  var imgNote = document.getElementById("imgNote");
+
+  function subtotal(){ return cart.reduce(function(s, it){ return s + byId[it.id].price * it.q; }, 0); }
+  function pieces(){ return cart.reduce(function(s, it){ return s + it.q; }, 0); }
+
+  function addToCart(id, q){
+    var found = cart.filter(function(it){ return it.id === id; })[0];
+    if (found) found.q += q; else cart.push({id:id, q:q});
+    repaintAll();
+    bar.classList.add("on");
+    bar.setAttribute("aria-hidden", "false");
+    document.body.style.paddingBottom = "78px";
+  }
+  function repaintAll(){
+    var sub = subtotal(), n = pieces();
+    countEl.textContent = n ? (n + " قطعة في السلة") : "السلة فاضية";
+    totalEl.textContent = money(sub);
+    sumEl.textContent = money(sub);
+    shipEl.textContent = region ? money(region.fee) : "حسب المنطقة";
+    grandEl.textContent = money(sub + (region ? region.fee : 0));
+    sendEl.setAttribute("href", waLink(cart, INTRO_CART));
+    imgNote.hidden = !cart.some(function(it){ return byId[it.id].custom; });
+    if (!cart.length){
+      linesEl.innerHTML = '<p class="empty">لسه مفيش حاجة في السلة. اختار منتج من فوق واضغط «ضيف للسلة».</p>';
+      bar.classList.remove("on");
+      bar.setAttribute("aria-hidden", "true");
+      document.body.style.paddingBottom = "";
+      return;
+    }
+    linesEl.innerHTML = cart.map(function(it, i){
+      var p = byId[it.id];
+      var meta = (p.custom ? "كاستم · " : "") + (p.per ? it.q + " ستيكرة" : "الكمية " + it.q);
+      return '<div class="line">' +
+        '<div class="l"><b>' + p.ar + '</b><span>' + meta + '</span>' +
+          '<button class="x" type="button" data-rm="' + i + '">شيل</button></div>' +
+        '<div class="r">' +
+          '<div class="q"><button type="button" data-m="' + i + '" data-d="-1" aria-label="قلل">−</button>' +
+            '<span>' + it.q + '</span>' +
+            '<button type="button" data-m="' + i + '" data-d="1" aria-label="زود">+</button></div>' +
+          '<span class="p">' + money(p.price * it.q) + '</span>' +
+        '</div></div>';
+    }).join("");
+    linesEl.querySelectorAll("[data-m]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var i = parseInt(b.getAttribute("data-m"), 10);
+        var p = byId[cart[i].id];
+        cart[i].q = Math.max(p.min, cart[i].q + parseInt(b.getAttribute("data-d"), 10));
+        repaintAll();
+      });
+    });
+    linesEl.querySelectorAll("[data-rm]").forEach(function(b){
+      b.addEventListener("click", function(){
+        cart.splice(parseInt(b.getAttribute("data-rm"), 10), 1);
+        repaintAll();
+      });
+    });
+  }
+
+  function closeDrawer(){ drawer.classList.remove("on"); drawer.setAttribute("aria-hidden", "true"); }
+  document.getElementById("openCart").addEventListener("click", function(){
+    drawer.classList.add("on"); drawer.setAttribute("aria-hidden", "false");
+  });
+  document.getElementById("closeCart").addEventListener("click", closeDrawer);
+  drawer.addEventListener("click", function(e){ if (e.target === drawer) closeDrawer(); });
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeDrawer(); });
+
+  var gs = document.getElementById("gridStickers"), gp = document.getElementById("gridPosters");
+  PRODUCTS.forEach(function(p){ (p.group === "stickers" ? gs : gp).appendChild(card(p)); });
+  setRegion(null);
+
+  document.getElementById("heroWa").setAttribute("href",
+    waLink([], "أهلاً ستيك لاب، عايز أعرف تفاصيل الستيكرات والبوسترات."));
+
+  if ("IntersectionObserver" in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (!en.isIntersecting) return;
+        var el = en.target;
+        var sibs = Array.prototype.slice.call(el.parentNode.children).filter(function(c){ return c.classList.contains("reveal"); });
+        var i = sibs.indexOf(el);
+        el.style.transitionDelay = (Math.min(i * 0.08, 0.4)) + "s";
+        el.classList.add("in");
+        io.unobserve(el);
+      });
+    }, {rootMargin:"0px 0px -8% 0px", threshold:0.08});
+    document.querySelectorAll(".reveal").forEach(function(el){ io.observe(el); });
+  } else {
+    document.querySelectorAll(".reveal").forEach(function(el){ el.classList.add("in"); });
+  }
+
+  var top = document.getElementById("topbar");
+  function onScroll(){ top.classList.toggle("stuck", window.scrollY > 24); }
+  window.addEventListener("scroll", onScroll, {passive:true});
+  onScroll();
+})();
+</script>
+</body>
+</html>
