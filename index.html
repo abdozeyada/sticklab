@@ -100,6 +100,7 @@
     transition:transform .4s var(--ease),background .35s ease,border-color .35s ease,color .35s ease;
   }
   .btn svg{width:15px;height:15px;flex:none}
+  .btn:disabled,.btn[disabled]{opacity:.42;cursor:not-allowed;pointer-events:none;transform:none}
   .btn.solid{background:#fff;color:#0A0A0A}
   .btn.solid:hover{transform:translateY(-2px);background:#E9E9E9}
   .btn.ghost{border-color:var(--line-2);color:var(--ink)}
@@ -901,6 +902,8 @@
     shipEl.textContent = region ? money(region.fee) : "حسب المنطقة";
     grandEl.textContent = money(sub + (region ? region.fee : 0));
     imgNote.hidden = !cart.some(function(it){ return it.t === "poster"; });
+    var startBtn = document.getElementById("startCheckout");
+    if (startBtn){ startBtn.disabled = !cart.length; startBtn.setAttribute("aria-disabled", String(!cart.length)); }
     if (!cart.length){
       linesEl.innerHTML = '<p class="empty">لسه مفيش حاجة في السلة. اختار منتج من فوق واضغط «ضيف للسلة».</p>';
       bar.classList.remove("on");
