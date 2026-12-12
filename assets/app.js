@@ -2,7 +2,7 @@
   "use strict";
   var SINGLE = window.SL_SINGLE || null;
   var PAGE = window.SL_PAGE || null;
-  var WA = "201125874109";
+  var WA = "201125874154";
   var CUR = "ج.م";
 
   var REGIONS = [
