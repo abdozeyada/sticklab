@@ -1005,6 +1005,51 @@
   });
   fRegion.addEventListener("change", function(){ bad(this, false); setRegion(this.value); coSum.innerHTML = summaryHTML(); });
 
+  function frameFileInput(){ return document.getElementById("fFile"); }
+  function frameFile(){
+    var f = frameFileInput();
+    return (f && f.files && f.files[0]) || null;
+  }
+  function fErr(msg){
+    var wrap = document.getElementById("fUploadWrap");
+    if (!wrap) return;
+    var err = wrap.querySelector(".err");
+    if (err) err.textContent = msg || "لازم ترفع صورة للفريم.";
+    wrap.classList.toggle("bad", !!msg);
+  }
+  function shrinkTo(file, cb){
+    if (typeof DataTransfer === "undefined" || typeof URL === "undefined" || !URL.createObjectURL) return cb(file);
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function(){
+      var max = 2000, w = img.width, h = img.height;
+      if (w > max || h > max){ var k = Math.min(max / w, max / h); w = Math.round(w * k); h = Math.round(h * k); }
+      var c = document.createElement("canvas"); c.width = w; c.height = h;
+      try { c.getContext("2d").drawImage(img, 0, 0, w, h); } catch (e) { URL.revokeObjectURL(url); return cb(file); }
+      c.toBlob(function(b){
+        URL.revokeObjectURL(url);
+        if (!b) return cb(file);
+        try {
+          var dt = new DataTransfer();
+          dt.items.add(new File([b], "frame.jpg", {type: "image/jpeg"}));
+          var inp = frameFileInput();
+          inp.files = dt.files;
+          cb(dt.files[0]);
+        } catch (e) { cb(file); }
+      }, "image/jpeg", 0.85);
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); cb(file); };
+    img.src = url;
+  }
+  function prepareFrameFile(cb){
+    var file = frameFile();
+    if (!file) return cb(null);
+    if (file.size <= 4 * 1024 * 1024) return cb(file);
+    shrinkTo(file, function(f){
+      if (!f) return cb(null);
+      if (f.size > 9 * 1024 * 1024) return cb(null);
+      cb(f);
+    });
+  }
   function sendWithFile(o){
     var form = document.createElement("form");
     form.method = "POST";
@@ -1015,6 +1060,7 @@
     var fields = {
       _subject: "طلب جديد " + o.ref + " · " + o.total + " ج.م",
       _template: "table",
+      _captcha: "false",
       "رقم الطلب": o.ref,
       "التاريخ": o.created,
       "الاسم": o.name,
@@ -1078,8 +1124,16 @@
       document.body.style.overflow = "hidden";
     }
     if (hasFrame() && DELIVERY.mode === "email"){
-      sendWithFile(o);
-      setTimeout(done, 1400);
+      prepareFrameFile(function(f){
+        if (!f){
+          btn.disabled = false; btn.textContent = "أكد الطلب";
+          fErr("الصورة كبيرة أوي. اختار صورة أصغر من 9 ميجا.");
+          return;
+        }
+        fErr("");
+        sendWithFile(o);
+        setTimeout(done, 1600);
+      });
       return;
     }
     if (DELIVERY.mode === "email" && DELIVERY.endpoint){
