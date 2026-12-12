@@ -662,6 +662,11 @@
       wrap.insertBefore(bl, wrap.firstChild);
     }
     READY.filter(function(r){ return r.cat === CAT.id; }).forEach(function(r){ gp.appendChild(readyCard(r, productHref(r.id))); });
+    var cta = document.createElement("div");
+    cta.className = "cat-cta";
+    cta.innerHTML = '<p>عايز صورتك أنت على البوستر؟</p><a class="btn solid" href="/sticklab/#frames">اعمل فريم بتصميمك · من ' + POSTERS[0].price + ' ' + CUR + '</a>';
+    var host = gp.parentNode || gp;
+    host.appendChild(cta);
   } else {
     STICKERS.forEach(function(c){ gs.appendChild(stickerCard(c, productHref(c.id))); });
     POSTERS.forEach(function(p){ gp.appendChild(posterCard(p, productHref(p.id))); });
@@ -791,6 +796,10 @@
     setTimeout(function(){ var f = document.getElementById("fName"); if (f) f.focus(); }, 140);
   }
   /* ---------- view switch ---------- */
+  if (!SINGLE && !window.SL_CAT && location.hash === "#frames"){
+    var fb = document.querySelector('.switch [data-view="frames"]');
+    if (fb) setTimeout(function(){ fb.click(); }, 30);
+  }
   var switchBtns = document.querySelectorAll(".switch [data-view]");
   switchBtns.forEach(function(b){
     b.addEventListener("click", function(){
