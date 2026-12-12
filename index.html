@@ -323,6 +323,11 @@
   .f textarea{min-height:76px;resize:vertical}
   .f input:focus,.f textarea:focus,.f select:focus{border-color:#fff;outline:none}
   .f .err{display:none;color:#FF9A9A;font-size:11.5px;margin-top:5px}
+  #fUploadWrap{display:grid;gap:10px}
+  #fUploadWrap[hidden]{display:none}
+  .up-head{margin:0;font-size:12.5px;color:#B5B5B5}
+  .up-err{display:none;color:#FF9A9A;font-size:11.5px}
+  #fUploadWrap.bad .up-err{display:block}
   .f.bad input,.f.bad textarea,.f.bad select{border-color:#FF6B6B}
   .f.bad .err{display:block}
   .co-actions{display:flex;flex-direction:column;gap:9px;margin-top:18px}
@@ -529,11 +534,10 @@
         <div class="f"><label for="fAddr">العنوان</label>
           <textarea id="fAddr" name="address" placeholder="المحافظة، المدينة، الشارع، رقم العمارة، أي علامة تسهل الوصول"></textarea>
           <span class="err">اكتب عنوان واضح (10 حروف على الأقل).</span></div>
-        <div class="f upload" id="fUploadWrap" hidden>
-          <label for="fFile">صورة الفريم (مطلوبة)</label>
-          <input id="fFile" name="attachment" type="file" accept="image/*">
-          <small>ارفع الصورة اللي عايز تطبعها، وبتوصلنا مع الأوردر نفسه.</small>
-          <span class="err">لازم ترفع صورة للفريم.</span>
+        <div id="fUploadWrap" hidden>
+          <p class="up-head">صور الفريمات · كل فريم ليه صورة</p>
+          <div id="fUploadList"></div>
+          <span class="up-err">لازم ترفع صورة لكل فريم في الأوردر.</span>
         </div>
         <div class="f"><label for="fNote">ملاحظة (اختياري)</label>
           <textarea id="fNote" name="note" placeholder="أي تفاصيل تحب تضيفها"></textarea></div>
@@ -658,11 +662,15 @@
   function itemQtyText(it){
     if (it.t === "poster") return "الكمية " + it.q;
     var s = sizeById[it.s];
-    if (s.per) return it.q + " ستيكرة × " + s.price + " " + CUR;
+    if (s.per) return it.q + " ستيكرة = " + sizeById.s15.price + " + " + (s.price * Math.max(0, it.q - 15));
     return it.q + " باكدج";
   }
+  function sizeTotal(size, q){
+    if (size.per) return sizeById.s15.price + size.price * Math.max(0, q - 15);
+    return size.price * q;
+  }
   function itemPrice(it){
-    if (it.t === "sticker") return sizeById[it.s].price * it.q;
+    if (it.t === "sticker") return sizeTotal(sizeById[it.s], it.q);
     return ALL["poster:" + it.id].price * it.q;
   }
   function itemLine(it){
@@ -702,7 +710,7 @@
         '<div class="sizes" role="group" aria-label="حجم الباكدج">' +
           SIZES.map(function(s){
             return '<button type="button" data-size="' + s.id + '" aria-pressed="false"><b>' + s.short +
-              '</b>' + s.price + (s.per ? ' ج.م للستيكرة' : ' ج.م') + '</button>';
+              '</b>' + s.price + (s.per ? ' ج.م للزيادة' : ' ج.م') + '</button>';
           }).join('') +
         '</div>' +
         '<p class="rand-card">الستيكرات عشوائية من المجموعة.</p>' +
@@ -732,13 +740,16 @@
       qtyEl.hidden = per;
       qin.hidden = !per;
       if (per) qin.value = q; else qtyEl.textContent = q;
-      totEl.textContent = money(size.price * q);
+      var tot = sizeTotal(size, q);
+      totEl.textContent = money(tot);
       if (per){
-        calcEl.textContent = q + " ستيكرة × " + size.price + " " + CUR + " = " + money(size.price * q);
+        var extra = size.price * Math.max(0, q - 15);
+        calcEl.innerHTML = '15 ستيكرة = ' + sizeById.s15.price + ' ' + CUR + ' · كل ستيكرة زيادة ' + size.price + ' ' + CUR +
+          '<br>' + sizeById.s15.price + ' + ' + extra + ' = ' + money(tot);
       } else if (q > 1){
-        calcEl.textContent = q + " باكدج × " + size.price + " " + CUR + " = " + money(size.price * q);
+        calcEl.textContent = q + ' باكدج × ' + size.price + ' ' + CUR + ' = ' + money(tot);
       } else {
-        calcEl.textContent = "";
+        calcEl.textContent = '';
       }
       el.querySelectorAll("[data-size]").forEach(function(b){
         b.setAttribute("aria-pressed", String(b.getAttribute("data-size") === size.id));
@@ -876,6 +887,7 @@
   }
 
   function repaintAll(){
+    renderUploads();
     var sub = subtotal(), n = pieces();
     countEl.textContent = n ? (n + " قطعة في السلة") : "السلة فاضية";
     totalEl.textContent = money(sub);
@@ -991,7 +1003,7 @@
     if (!cart.length) return;
     coForm.hidden = false; coDone.hidden = true;
     coSum.innerHTML = summaryHTML();
-    document.getElementById("fUploadWrap").hidden = !hasFrame();
+    renderUploads();
     fRegion.value = region ? region.id : "";
     checkout.classList.add("on"); checkout.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
@@ -1039,9 +1051,15 @@
     var addrOk = addr.value.trim().length >= 10; bad(addr, !addrOk); if (!addrOk) ok = false;
     var regOk = !!reg.value; bad(reg, !regOk); if (!regOk) ok = false;
     if (hasFrame()){
-      var f = document.getElementById("fFile");
-      var fileOk = !!(f && f.files && f.files.length);
-      bad(f, !fileOk); if (!fileOk) ok = false;
+      var ins = frameInputs(), missing = 0;
+      ins.forEach(function(inp){
+        var got = !!(inp.files && inp.files.length);
+        inp.parentNode.classList.toggle("bad", !got);
+        if (!got) missing++;
+      });
+      var upWrap = document.getElementById("fUploadWrap");
+      if (upWrap) upWrap.classList.toggle("bad", missing > 0);
+      if (missing || !ins.length) ok = false;
     }
     return ok;
   }
@@ -1050,19 +1068,47 @@
   });
   fRegion.addEventListener("change", function(){ bad(this, false); setRegion(this.value); coSum.innerHTML = summaryHTML(); });
 
-  function frameFileInput(){ return document.getElementById("fFile"); }
-  function frameFile(){
-    var f = frameFileInput();
-    return (f && f.files && f.files[0]) || null;
+  function frameInputs(){ return [].slice.call(document.querySelectorAll("#fUploadList input[type=file]")); }
+  function frameSlots(){
+    var slots = [];
+    cart.forEach(function(it){
+      if (it.t !== "poster") return;
+      var label = itemLabel(it);
+      for (var k = 1; k <= it.q; k++) slots.push(label + (it.q > 1 ? " · " + k : ""));
+    });
+    return slots;
+  }
+  function renderUploads(){
+    var wrap = document.getElementById("fUploadWrap"), list = document.getElementById("fUploadList");
+    if (!wrap || !list) return;
+    var slots = frameSlots(), sig = slots.join("|");
+    if (wrap.getAttribute("data-sig") !== sig){
+      wrap.setAttribute("data-sig", sig);
+      list.innerHTML = slots.map(function(name, i){
+        var id = "fFile" + i;
+        return '<div class="f upload"><label for="' + id + '">' + name + '</label>' +
+          '<input id="' + id + '" name="attachment" type="file" accept="image/*">' +
+          '<span class="err">لازم ترفع صورة الفريم ده.</span></div>';
+      }).join("");
+      wrap.classList.remove("bad");
+      list.querySelectorAll("input[type=file]").forEach(function(inp){
+        inp.addEventListener("change", function(){
+          inp.parentNode.classList.remove("bad");
+          var all = frameInputs().every(function(x){ return x.files && x.files.length; });
+          if (all) wrap.classList.remove("bad");
+        });
+      });
+    }
+    wrap.hidden = !slots.length;
   }
   function fErr(msg){
     var wrap = document.getElementById("fUploadWrap");
     if (!wrap) return;
-    var err = wrap.querySelector(".err");
-    if (err) err.textContent = msg || "لازم ترفع صورة للفريم.";
+    var err = wrap.querySelector(".up-err");
+    if (err) err.textContent = msg || "لازم ترفع صورة لكل فريم في الأوردر.";
     wrap.classList.toggle("bad", !!msg);
   }
-  function shrinkTo(file, cb){
+  function shrinkTo(inp, file, cb){
     if (typeof DataTransfer === "undefined" || typeof URL === "undefined" || !URL.createObjectURL) return cb(file);
     var url = URL.createObjectURL(file), img = new Image();
     img.onload = function(){
@@ -1076,26 +1122,30 @@
         try {
           var dt = new DataTransfer();
           dt.items.add(new File([b], "frame.jpg", {type: "image/jpeg"}));
-          var inp = frameFileInput();
           inp.files = dt.files;
-          cb(dt.files[0]);
-        } catch (e) { cb(file); }
+          cb(true);
+        } catch (e) { cb(false); }
       }, "image/jpeg", 0.85);
     };
-    img.onerror = function(){ URL.revokeObjectURL(url); cb(file); };
+    img.onerror = function(){ URL.revokeObjectURL(url); cb(false); };
     img.src = url;
   }
-  function prepareFrameFile(cb){
-    var file = frameFile();
-    if (!file) return cb(null);
-    if (file.size <= 4 * 1024 * 1024) return cb(file);
-    shrinkTo(file, function(f){
-      if (!f) return cb(null);
-      if (f.size > 9 * 1024 * 1024) return cb(null);
-      cb(f);
-    });
+  function prepareFrameFiles(cb){
+    var ins = frameInputs(), i = 0;
+    (function step(){
+      if (i >= ins.length){
+        var total = 0;
+        ins.forEach(function(x){ total += (x.files && x.files[0]) ? x.files[0].size : 0; });
+        return cb(total <= 9 * 1024 * 1024);
+      }
+      var inp = ins[i++], file = inp.files && inp.files[0];
+      if (!file) return cb(false);
+      if (file.size <= 4 * 1024 * 1024) return step();
+      shrinkTo(inp, file, function(){ step(); });
+    })();
   }
   function sendWithFile(o){
+    var ins = frameInputs();
     var form = document.createElement("form");
     form.method = "POST";
     form.action = DELIVERY.endpoint.replace("/ajax/", "/");
@@ -1116,14 +1166,15 @@
       "المنتجات (ج.م)": o.subtotal,
       "الشحن (ج.م)": o.shipping,
       "الإجمالي (ج.م)": o.total,
-      "ملاحظة": (o.note ? o.note + " · " : "") + "مع الأوردر صورة الفريم"
+      "عدد الصور": ins.length,
+      "ملاحظة": (o.note ? o.note + " · " : "") + (ins.length > 1 ? "مع الأوردر " + ins.length + " صور فريمات" : "مع الأوردر صورة الفريم")
     };
     Object.keys(fields).forEach(function(k){
       var i = document.createElement("input");
       i.type = "hidden"; i.name = k; i.value = fields[k];
       form.appendChild(i);
     });
-    form.appendChild(document.getElementById("fFile"));
+    ins.forEach(function(inp){ form.appendChild(inp); });
     document.body.appendChild(form);
     form.submit();
   }
@@ -1169,15 +1220,15 @@
       document.body.style.overflow = "hidden";
     }
     if (hasFrame() && DELIVERY.mode === "email"){
-      prepareFrameFile(function(f){
-        if (!f){
+      prepareFrameFiles(function(okAll){
+        if (!okAll){
           btn.disabled = false; btn.textContent = "أكد الطلب";
-          fErr("الصورة كبيرة أوي. اختار صورة أصغر من 9 ميجا.");
+          fErr("الصور كبيرة أوي. خلي مجموع الصور أقل من 9 ميجا.");
           return;
         }
         fErr("");
         sendWithFile(o);
-        setTimeout(done, 1600);
+        setTimeout(done, 1800);
       });
       return;
     }
