@@ -75,7 +75,7 @@
   var region = null;
   function money(n){ return n + " " + CUR; }
   function productHref(id){ return "/sticklab/p/" + id + "/"; }
-  function imgSrc(src){ return SINGLE ? "/sticklab/" + src : src; }
+  function imgSrc(src){ return (SINGLE || PAGE || window.SL_CAT) ? "/sticklab/" + src : src; }
 
   /* ---------- marquee ---------- */
   var words = ["Attack on Titan", "Breaking Bad", "Valorant", "Real Madrid", "Barcelona", "Memes", "Rappers", "Gym", "Egypt", "بوسترات ببرواز"];
