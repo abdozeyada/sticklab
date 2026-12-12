@@ -1410,6 +1410,28 @@
       postOrder(x.o).then(function(){ queueDrop(x.o.ref); }).catch(function(){ queueFail(x.o.ref); });
     });
   }
+  function fileToB64(file, cb){
+    var r = new FileReader();
+    r.onload = function(){
+      var s = String(r.result || "");
+      cb({ name: file.name, type: file.type || "image/jpeg", data: s.slice(s.indexOf(",") + 1) });
+    };
+    r.onerror = function(){ cb(null); };
+    r.readAsDataURL(file);
+  }
+  /* الصور بتروح للبروكسي base64 مع الأوردر، وهو بيبعتها تيليجرام ومع الإيميل */
+  function withPhotos(o, inputs){
+    var files = [];
+    (inputs || []).forEach(function(inp){ if (inp.files && inp.files[0]) files.push(inp.files[0]); });
+    if (!files.length) return Promise.resolve(o);
+    return Promise.all(files.map(function(f){
+      return new Promise(function(res){ fileToB64(f, function(p){ res(p); }); });
+    })).then(function(list){
+      var copy = JSON.parse(JSON.stringify(o));
+      copy.photos = list.filter(Boolean);
+      return copy;
+    });
+  }
   function postTelegram(o){
     if (!TELEGRAM_URL) return Promise.resolve(false);
     var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
@@ -1509,7 +1531,7 @@
       if (withPhotos){
         try { sendWithFile(o, frameFiles); } catch (e) {}
       }
-      var tg = postTelegram(o);
+      var tg = withPhotos(o, frameFiles).then(function(payload){ return postTelegram(payload); });
       if (DELIVERY.mode === "email" && DELIVERY.endpoint){
         postOrder(o).then(function(){ sent(); })
           .catch(function(){
