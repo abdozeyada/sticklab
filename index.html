@@ -22,6 +22,8 @@
     --pad:clamp(18px,5.5vw,44px);
     --sans:'IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',sans-serif;
     --ease:cubic-bezier(.16,.84,.24,1);
+    --neon:rgba(176,236,255,.55);
+    --serif:'Instrument Serif',Georgia,serif;
   }
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%}
@@ -55,7 +57,7 @@
   .top.stuck{background:rgba(8,8,8,.97);border-bottom-color:var(--line-2)}
   .top-in{display:flex;align-items:center;gap:14px;height:52px}
   .brand{display:inline-flex;align-items:center;gap:9px;flex:none}
-  .brand img{width:26px;height:auto}
+  .brand img{width:26px;height:auto;filter:drop-shadow(0 0 12px rgba(190,240,255,.35))}
   .brand span{font-weight:700;font-size:12.5px;letter-spacing:.24em;direction:ltr}
   .links{display:flex;gap:clamp(12px,3vw,26px);margin-inline-start:auto;font-size:12.5px;color:var(--muted)}
   .links a{position:relative;padding-block:4px;transition:color .3s ease}
@@ -71,7 +73,7 @@
     transition:background .35s ease,border-color .35s ease,transform .35s ease;
   }
   .ico svg{width:15px;height:15px}
-  .ico:hover{background:rgba(255,255,255,.14);border-color:#fff;transform:translateY(-1px)}
+  .ico:hover{background:rgba(255,255,255,.14);border-color:rgba(190,240,255,.75);transform:translateY(-1px);box-shadow:0 0 22px -6px var(--neon)}
   @media (max-width:700px){
     .links{display:none}
     .top-in{height:48px;gap:10px}
@@ -138,7 +140,7 @@
     display:flex;flex-direction:column;
     transition:border-color .45s ease,transform .45s var(--ease);
   }
-  .card:hover{border-color:var(--line-2);transform:translateY(-4px)}
+  .card:hover{border-color:rgba(190,240,255,.42);transform:translateY(-4px);box-shadow:0 24px 60px -40px var(--neon),0 0 0 1px rgba(190,240,255,.06)}
   .media{position:relative;overflow:hidden;background:#0D0D0D}
   .media img{width:100%;aspect-ratio:4/5;object-fit:cover;transition:transform 1.1s var(--ease);filter:grayscale(1) contrast(1.03)}
   .card:hover .media img{transform:scale(1.045)}
@@ -157,20 +159,21 @@
   .body{padding:16px 15px 17px;display:flex;flex-direction:column;gap:12px;flex:1}
   .name{display:flex;flex-direction:column;gap:3px}
   .name h3{margin:0;font-size:15.5px;font-weight:600;line-height:1.45}
+  .name h3.serif{font-family:var(--serif);font-style:italic;font-weight:400;font-size:21px;letter-spacing:.01em;line-height:1.25;direction:ltr;unicode-bidi:isolate;text-align:right}
+  .name .ar{margin:0;font-size:11.5px;color:#8A8A8A}
   .name .en{font-size:11px;color:#8A8A8A;letter-spacing:.06em}
   .price{display:flex;align-items:baseline;gap:6px;font-weight:700;font-size:21px;letter-spacing:.01em}
   .price small{font-weight:400;font-size:11.5px;color:#8A8A8A}
   .note{margin:0;font-size:11.5px;color:#8A8A8A;line-height:1.65}
   .note b{color:#DDD;font-weight:600}
-  .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-  .seg.one{grid-template-columns:1fr}
-  .seg button{
-    border:1px solid var(--line);padding:9px 6px;font-size:11.5px;color:#B5B5B5;
-    display:flex;flex-direction:column;align-items:center;gap:1px;
+  .sizes{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+  .sizes button{
+    border:1px solid var(--line);padding:8px 1px;font-size:9.5px;color:#9E9E9E;
+    display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.3;
     transition:border-color .3s ease,background .3s ease,color .3s ease;
   }
-  .seg button b{font-weight:600;font-size:12px;color:#EDEDED}
-  .seg button[aria-pressed="true"]{border-color:#fff;background:rgba(255,255,255,.09);color:#fff}
+  .sizes button b{font-weight:600;font-size:12.5px;color:#EDEDED;letter-spacing:.01em}
+  .sizes button[aria-pressed="true"]{border-color:#fff;background:rgba(255,255,255,.09);color:#fff}
   .qty{display:flex;align-items:center;border:1px solid var(--line);width:max-content}
   .qty button{width:34px;height:34px;display:grid;place-items:center;font-size:16px;color:#CFCFCF;transition:background .25s ease,color .25s ease}
   .qty button:hover{background:rgba(255,255,255,.1);color:#fff}
@@ -337,9 +340,9 @@
   <section class="sec" id="stickers">
     <div class="wrap">
       <header class="sec-h reveal">
-        <span class="num latin">01 / Sticker packs</span>
-        <h2>باكدجات ستيكرات</h2>
-        <p>اختار عدد الستيكرات، والسعر للباكدج كامل. لو عايز كمية أكبر من 15، السعر بيتحسب للستيكرة.</p>
+        <span class="num latin">01 / Sticker collections</span>
+        <h2>مجموعات ستيكرات</h2>
+        <p>14 مجموعة، وكل مجموعة ليها شيت ستيكرات كامل. اختار المجموعة وحجم الباكدج، والسعر للباكدج كامل. فوق 15 ستيكرة السعر بيتحسب للستيكرة.</p>
       </header>
       <div class="grid" id="gridStickers"></div>
     </div>
@@ -453,44 +456,78 @@
     {id:"south", ar:"جنوب الصعيد", fee:165}
   ];
 
-  var PRODUCTS = [
-    {id:"s5", group:"stickers", ar:"باكدج 5 ستيكرات", en:"Pack of 5 stickers",
-     img:"assets/img/sheets.jpg", alt:"شيتات ستيكرات من ستيك لاب", price:35, min:1},
-    {id:"s10", group:"stickers", ar:"باكدج 10 ستيكرات", en:"Pack of 10 stickers",
-     img:"assets/img/pack-custom.jpg", alt:"بوكس ستيكرات من ستيك لاب", price:65, min:1},
-    {id:"s15", group:"stickers", ar:"باكدج 15 ستيكرة", en:"Pack of 15 stickers",
-     img:"assets/img/pack-work.jpg", alt:"تجهيز ستيكرات في بوكس", price:100, min:1},
-    {id:"smore", group:"stickers", ar:"أكتر من 15 ستيكرة", en:"16+ stickers",
-     img:"assets/img/pack-team.jpg", alt:"فريق ستيك لاب بيجهز الأوردرات", price:5, min:16, per:true},
-    {id:"p2030f", group:"posters", ar:"بوستر ⁦20×30⁩ ببرواز", en:"20 x 30 framed",
-     panel:"framed", dim:"20 × 30", sub:"FRAMED", price:250, min:1, custom:true},
-    {id:"p3040f", group:"posters", ar:"بوستر ⁦30×40⁩ ببرواز", en:"30 x 40 framed",
-     panel:"framed", dim:"30 × 40", sub:"FRAMED", price:350, min:1, custom:true}
+  /* أحجام باكدجات الستيكرات */
+  var SIZES = [
+    {id:"s5", ar:"باكدج 5 ستيكرات", short:"5", price:35, min:1},
+    {id:"s10", ar:"باكدج 10 ستيكرات", short:"10", price:65, min:1},
+    {id:"s15", ar:"باكدج 15 ستيكرة", short:"15", price:100, min:1},
+    {id:"smore", ar:"أكتر من 15 ستيكرة", short:"+15", price:5, min:16, per:true}
+  ];
+  var sizeById = {};
+  SIZES.forEach(function(s){ sizeById[s.id] = s; });
+
+  /* المجموعات: الصورة في assets/img */
+  var STICKERS = [
+    {id:"aot",   en:"Attack on Titan", ar:"أتاك أون تايتن", img:"assets/img/pack-aot.jpg", alt:"شيت ستيكرات Attack on Titan"},
+    {id:"bb",    en:"Breaking Bad",    ar:"بريكنج باد",    img:"assets/img/pack-breakingbad.jpg", alt:"شيت ستيكرات Breaking Bad"},
+    {id:"eng",   en:"Engineer",        ar:"إنجينير",        img:"assets/img/pack-engineer.jpg", alt:"شيت ستيكرات Engineer"},
+    {id:"dent",  en:"Dentist",         ar:"دينتيست",        img:"assets/img/pack-dentist.jpg", alt:"شيت ستيكرات Dentist"},
+    {id:"eg",    en:"Egypt",           ar:"مصر",            img:"assets/img/pack-egypt.jpg", alt:"شيت ستيكرات Egypt"},
+    {id:"memes", en:"Memes",           ar:"ميمز",           img:"assets/img/pack-memes.jpg", alt:"شيت ستيكرات Memes"},
+    {id:"rap",   en:"Rappers",         ar:"راب",            img:"assets/img/pack-rappers.jpg", alt:"شيت ستيكرات Rappers"},
+    {id:"val",   en:"Valorant",        ar:"فالورانت",       img:"assets/img/pack-valorant.jpg", alt:"شيت ستيكرات Valorant"},
+    {id:"gym",   en:"Gym",             ar:"جيم",            img:"assets/img/pack-gym.jpg", alt:"شيت ستيكرات Gym"},
+    {id:"pharm", en:"Pharmacist",      ar:"صيدلي",          img:"assets/img/pack-pharmacist.jpg", alt:"شيت ستيكرات Pharmacist"},
+    {id:"pink",  en:"Pink",            ar:"بينك",           img:"assets/img/pack-pink.jpg", alt:"شيت ستيكرات Pink"},
+    {id:"rma",   en:"Real Madrid",     ar:"ريال مدريد",     img:"assets/img/pack-realmadrid.jpg", alt:"شيت ستيكرات Real Madrid"},
+    {id:"doc",   en:"Doctor",          ar:"دكتور",          img:"assets/img/pack-doctor.jpg", alt:"شيت ستيكرات Doctor"},
+    {id:"barca", en:"Barcelona",       ar:"برشلونة",        img:"assets/img/pack-barcelona.jpg", alt:"شيت ستيكرات Barcelona"}
   ];
 
-  var byId = {};
-  PRODUCTS.forEach(function(p){ byId[p.id] = p; });
-  var region = null;
+  var POSTERS = [
+    {id:"p2030f", ar:"بوستر %s ببرواز", en:"20 x 30 framed", dim:"20 × 30", price:250},
+    {id:"p3040f", ar:"بوستر %s ببرواز", en:"30 x 40 framed", dim:"30 × 40", price:350}
+  ];
+  POSTERS[0].ar = POSTERS[0].ar.replace("%s", "\u206620×30\u2069");
+  POSTERS[1].ar = POSTERS[1].ar.replace("%s", "\u206630×40\u2069");
 
+  var ALL = {};
+  STICKERS.forEach(function(c){ ALL["sticker:" + c.id] = c; });
+  POSTERS.forEach(function(p){ ALL["poster:" + p.id] = p; });
+
+  var region = null;
   function money(n){ return n + " " + CUR; }
 
-  var words = ["ستيكرات", "بوسترات كاستم", "تصميمك أنت", "شحن لجميع المحافظات", "STICKLAB"];
+  /* ---------- marquee ---------- */
+  var words = ["Attack on Titan", "Breaking Bad", "Valorant", "Real Madrid", "Barcelona", "Memes", "Rappers", "Gym", "Egypt", "بوسترات ببرواز"];
   var mq = document.getElementById("mq"), chunk = "";
   words.forEach(function(w){ chunk += '<span>' + w + ' <b>✦</b></span>'; });
   mq.innerHTML = chunk + chunk;
 
-  function itemLine(p, q){
-    var tail = p.per ? " × " + q + " ستيكرة" : " × " + q;
-    var kind = p.custom ? " (كاستم بتصميمك)" : "";
-    return "• " + p.ar + kind + tail + " = " + (p.price * q) + " " + CUR;
+  /* ---------- order text ---------- */
+  function itemLabel(it){
+    if (it.t === "sticker"){
+      var c = ALL["sticker:" + it.id], s = sizeById[it.s];
+      return "ستيكرات " + c.en + " · " + s.ar;
+    }
+    return ALL["poster:" + it.id].ar;
+  }
+  function itemPrice(it){
+    if (it.t === "sticker") return sizeById[it.s].price * it.q;
+    return ALL["poster:" + it.id].price * it.q;
+  }
+  function itemLine(it){
+    var label = itemLabel(it);
+    var tail = (it.t === "sticker" && sizeById[it.s].per) ? " × " + it.q + " ستيكرة" : " × " + it.q;
+    var kind = it.t === "poster" ? " (كاستم بتصميمك)" : "";
+    return "• " + label + kind + tail + " = " + itemPrice(it) + " " + CUR;
   }
   function waLink(items, intro){
     var lines = [intro], sub = 0, poster = false;
     items.forEach(function(it){
-      var p = byId[it.id];
-      lines.push(itemLine(p, it.q));
-      sub += p.price * it.q;
-      if (p.custom) poster = true;
+      lines.push(itemLine(it));
+      sub += itemPrice(it);
+      if (it.t === "poster") poster = true;
     });
     lines.push("");
     lines.push("إجمالي المنتجات: " + money(sub));
@@ -506,29 +543,25 @@
   var INTRO_ONE = "أهلاً ستيك لاب، عايز أطلب:";
   var INTRO_CART = "أهلاً ستيك لاب، عايز أطلب الأوردر ده:";
 
-  function card(p){
+  /* ---------- sticker card ---------- */
+  function stickerCard(c){
     var el = document.createElement("article");
     el.className = "card reveal";
-    var media = p.img
-      ? '<div class="media"><img src="' + p.img + '" alt="' + p.alt + '" loading="lazy">' +
-        (p.custom ? '<span class="tag">كاستم</span>' : '') + '</div>'
-      : '<div class="media"><div class="panel ' + p.panel + '"><span class="dim">' + p.dim +
-        '</span><span class="sub">' + p.sub + '</span></div>' +
-        (p.custom ? '<span class="tag">كاستم</span>' : '') + '</div>';
-
-    var priceBlock = '<div class="price">' + p.price + ' ' + CUR +
-      (p.per ? '<small>للستيكرة · من 16 ستيكرة</small>' : '') + '</div>' +
-      (p.custom ? '<p class="note"><b>بتصميمك أنت.</b> ابعت صورة البوستر على واتساب بعد الأوردر.</p>' : '');
-
-    el.innerHTML = media +
+    el.innerHTML =
+      '<div class="media"><img src="' + c.img + '" alt="' + c.alt + '" loading="lazy"></div>' +
       '<div class="body">' +
-        '<div class="name"><h3>' + p.ar + '</h3><p class="en">' + p.en + '</p></div>' +
-        priceBlock +
+        '<div class="name"><h3 class="serif">' + c.en + '</h3><p class="ar">ستيكرات ' + c.ar + '</p></div>' +
+        '<div class="sizes" role="group" aria-label="حجم الباكدج">' +
+          SIZES.map(function(s){
+            return '<button type="button" data-size="' + s.id + '" aria-pressed="false"><b>' + s.short +
+              '</b>' + s.price + (s.per ? ' /ستيكرة' : ' ج.م') + '</button>';
+          }).join('') +
+        '</div>' +
         '<div class="qty">' +
           '<button type="button" data-d="-1" aria-label="قلل الكمية">−</button>' +
-          '<span class="val" data-qty>' + p.min + '</span>' +
+          '<span class="val" data-qty>1</span>' +
           '<button type="button" data-d="1" aria-label="زود الكمية">+</button>' +
-          '<span class="tot" data-tot>' + money(p.price * p.min) + '</span>' +
+          '<span class="tot" data-tot></span>' +
         '</div>' +
         '<div class="acts2">' +
           '<a class="btn solid sm" data-order href="#" target="_blank" rel="noopener">اطلب على واتساب</a>' +
@@ -536,27 +569,83 @@
         '</div>' +
       '</div>';
 
-    var q = p.min;
+    var size = SIZES[0], q = size.min;
     var qtyEl = el.querySelector("[data-qty]");
     var totEl = el.querySelector("[data-tot]");
     var orderEl = el.querySelector("[data-order]");
 
+    function item(){ return {t:"sticker", id:c.id, s:size.id, q:q}; }
     function paint(){
       qtyEl.textContent = q;
-      totEl.textContent = money(p.price * q);
-      orderEl.setAttribute("href", waLink([{id:p.id, q:q}], INTRO_ONE));
+      totEl.textContent = money(size.price * q);
+      orderEl.setAttribute("href", waLink([item()], INTRO_ONE));
+      el.querySelectorAll("[data-size]").forEach(function(b){
+        b.setAttribute("aria-pressed", String(b.getAttribute("data-size") === size.id));
+      });
     }
-    el.querySelectorAll("[data-d]").forEach(function(b){
+    el.querySelectorAll("[data-size]").forEach(function(b){
       b.addEventListener("click", function(){
-        q = Math.max(p.min, q + parseInt(b.getAttribute("data-d"), 10));
+        size = sizeById[b.getAttribute("data-size")];
+        q = Math.max(q, size.min);
         paint();
       });
     });
-    el.querySelector("[data-add]").addEventListener("click", function(){ addToCart(p.id, q); });
+    el.querySelectorAll("[data-d]").forEach(function(b){
+      b.addEventListener("click", function(){
+        q = Math.max(size.min, q + parseInt(b.getAttribute("data-d"), 10));
+        paint();
+      });
+    });
+    el.querySelector("[data-add]").addEventListener("click", function(){ addToCart(item()); });
     paint();
     return el;
   }
 
+  /* ---------- poster card ---------- */
+  function posterCard(p){
+    var el = document.createElement("article");
+    el.className = "card reveal";
+    el.innerHTML =
+      '<div class="media"><div class="panel framed"><span class="dim">' + p.dim +
+        '</span><span class="sub">FRAMED</span></div><span class="tag">كاستم</span></div>' +
+      '<div class="body">' +
+        '<div class="name"><h3>' + p.ar + '</h3><p class="en">' + p.en + '</p></div>' +
+        '<div class="price">' + p.price + ' ' + CUR + '</div>' +
+        '<p class="note"><b>بتصميمك أنت.</b> ابعت صورة البوستر على واتساب بعد الأوردر.</p>' +
+        '<div class="qty">' +
+          '<button type="button" data-d="-1" aria-label="قلل الكمية">−</button>' +
+          '<span class="val" data-qty>1</span>' +
+          '<button type="button" data-d="1" aria-label="زود الكمية">+</button>' +
+          '<span class="tot" data-tot>' + money(p.price) + '</span>' +
+        '</div>' +
+        '<div class="acts2">' +
+          '<a class="btn solid sm" data-order href="#" target="_blank" rel="noopener">اطلب على واتساب</a>' +
+          '<button class="add" type="button" data-add>ضيف للسلة</button>' +
+        '</div>' +
+      '</div>';
+
+    var q = 1;
+    var qtyEl = el.querySelector("[data-qty]");
+    var totEl = el.querySelector("[data-tot]");
+    var orderEl = el.querySelector("[data-order]");
+    function item(){ return {t:"poster", id:p.id, q:q}; }
+    function paint(){
+      qtyEl.textContent = q;
+      totEl.textContent = money(p.price * q);
+      orderEl.setAttribute("href", waLink([item()], INTRO_ONE));
+    }
+    el.querySelectorAll("[data-d]").forEach(function(b){
+      b.addEventListener("click", function(){
+        q = Math.max(1, q + parseInt(b.getAttribute("data-d"), 10));
+        paint();
+      });
+    });
+    el.querySelector("[data-add]").addEventListener("click", function(){ addToCart(item()); });
+    paint();
+    return el;
+  }
+
+  /* ---------- shipping ---------- */
   var shipGrid = document.getElementById("shipGrid");
   var shipPick = document.getElementById("shipPick");
   var regionSel = document.getElementById("regionSel");
@@ -591,6 +680,7 @@
   }
   regionSel.addEventListener("change", function(){ setRegion(regionSel.value); });
 
+  /* ---------- cart ---------- */
   var cart = [];
   var bar = document.getElementById("cartbar");
   var drawer = document.getElementById("drawer");
@@ -603,17 +693,20 @@
   var sendEl = document.getElementById("sendCart");
   var imgNote = document.getElementById("imgNote");
 
-  function subtotal(){ return cart.reduce(function(s, it){ return s + byId[it.id].price * it.q; }, 0); }
+  function key(it){ return it.t + ":" + it.id + (it.s ? ":" + it.s : ""); }
+  function subtotal(){ return cart.reduce(function(s, it){ return s + itemPrice(it); }, 0); }
   function pieces(){ return cart.reduce(function(s, it){ return s + it.q; }, 0); }
 
-  function addToCart(id, q){
-    var found = cart.filter(function(it){ return it.id === id; })[0];
-    if (found) found.q += q; else cart.push({id:id, q:q});
+  function addToCart(it){
+    var k = key(it);
+    var found = cart.filter(function(x){ return key(x) === k; })[0];
+    if (found) found.q += it.q; else cart.push({t:it.t, id:it.id, s:it.s, q:it.q});
     repaintAll();
     bar.classList.add("on");
     bar.setAttribute("aria-hidden", "false");
     document.body.style.paddingBottom = "78px";
   }
+
   function repaintAll(){
     var sub = subtotal(), n = pieces();
     countEl.textContent = n ? (n + " قطعة في السلة") : "السلة فاضية";
@@ -622,7 +715,7 @@
     shipEl.textContent = region ? money(region.fee) : "حسب المنطقة";
     grandEl.textContent = money(sub + (region ? region.fee : 0));
     sendEl.setAttribute("href", waLink(cart, INTRO_CART));
-    imgNote.hidden = !cart.some(function(it){ return byId[it.id].custom; });
+    imgNote.hidden = !cart.some(function(it){ return it.t === "poster"; });
     if (!cart.length){
       linesEl.innerHTML = '<p class="empty">لسه مفيش حاجة في السلة. اختار منتج من فوق واضغط «ضيف للسلة».</p>';
       bar.classList.remove("on");
@@ -631,23 +724,25 @@
       return;
     }
     linesEl.innerHTML = cart.map(function(it, i){
-      var p = byId[it.id];
-      var meta = (p.custom ? "كاستم · " : "") + (p.per ? it.q + " ستيكرة" : "الكمية " + it.q);
+      var label = itemLabel(it);
+      var meta = it.t === "poster" ? "كاستم · الكمية " + it.q
+        : (sizeById[it.s].per ? it.q + " ستيكرة" : "الكمية " + it.q);
       return '<div class="line">' +
-        '<div class="l"><b>' + p.ar + '</b><span>' + meta + '</span>' +
+        '<div class="l"><b>' + label + '</b><span>' + meta + '</span>' +
           '<button class="x" type="button" data-rm="' + i + '">شيل</button></div>' +
         '<div class="r">' +
           '<div class="q"><button type="button" data-m="' + i + '" data-d="-1" aria-label="قلل">−</button>' +
             '<span>' + it.q + '</span>' +
             '<button type="button" data-m="' + i + '" data-d="1" aria-label="زود">+</button></div>' +
-          '<span class="p">' + money(p.price * it.q) + '</span>' +
+          '<span class="p">' + money(itemPrice(it)) + '</span>' +
         '</div></div>';
     }).join("");
     linesEl.querySelectorAll("[data-m]").forEach(function(b){
       b.addEventListener("click", function(){
         var i = parseInt(b.getAttribute("data-m"), 10);
-        var p = byId[cart[i].id];
-        cart[i].q = Math.max(p.min, cart[i].q + parseInt(b.getAttribute("data-d"), 10));
+        var it = cart[i];
+        var min = it.t === "sticker" ? sizeById[it.s].min : 1;
+        it.q = Math.max(min, it.q + parseInt(b.getAttribute("data-d"), 10));
         repaintAll();
       });
     });
@@ -667,8 +762,10 @@
   drawer.addEventListener("click", function(e){ if (e.target === drawer) closeDrawer(); });
   document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeDrawer(); });
 
+  /* ---------- render ---------- */
   var gs = document.getElementById("gridStickers"), gp = document.getElementById("gridPosters");
-  PRODUCTS.forEach(function(p){ (p.group === "stickers" ? gs : gp).appendChild(card(p)); });
+  STICKERS.forEach(function(c){ gs.appendChild(stickerCard(c)); });
+  POSTERS.forEach(function(p){ gp.appendChild(posterCard(p)); });
   setRegion(null);
 
   document.getElementById("heroWa").setAttribute("href",
