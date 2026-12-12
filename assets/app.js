@@ -61,6 +61,12 @@
     {id:"pf-car-red", cat:"cars", ar:"عربية سباق حمرا", en:"Red Racer", img:"assets/img/pf-car-red.jpg", alt:"بوستر عربية سباق حمرا على خلفية حمرا"},
     {id:"pf-car-amg", cat:"cars", ar:"مرسيدس AMG GT", en:"Mercedes AMG GT", img:"assets/img/pf-car-amg.jpg", alt:"بوستر مرسيدس AMG GT بلاك سيريز"}
   ];
+  var SETS = [
+    {id:"set-barca", cat:"football", ar:"طقم برشلونة · 3 تصميمات", en:"Barcelona Set", ids:["pf-barca-1","pf-barca-2","pf-barca-3"], off:0.10, img:"assets/img/pf-barca-2.jpg", alt:"طقم 3 بوسترات برشلونة"},
+    {id:"set-rma", cat:"football", ar:"طقم ريال مدريد · 3 تصميمات", en:"Real Madrid Set", ids:["pf-rma-1","pf-rma-2","pf-rma-3"], off:0.10, img:"assets/img/pf-rma-1.jpg", alt:"طقم 3 بوسترات ريال مدريد"}
+  ];
+  function setPrice(st, size, q){ return Math.round(READY_PRICE[size] * st.ids.length * (1 - st.off)) * (q || 1); }
+  function setFull(st, size, q){ return READY_PRICE[size] * st.ids.length * (q || 1); }
   var READY_CATS = [
     {id:"football", ar:"كورة", en:"Football", note:"6 تصميمات · من 220 ج.م"},
     {id:"cars", ar:"عربيات", en:"Cars", note:"تصميمين · من 220 ج.م"}
@@ -71,6 +77,7 @@
   STICKERS.forEach(function(c){ ALL["sticker:" + c.id] = c; });
   POSTERS.forEach(function(p){ ALL["poster:" + p.id] = p; });
   READY.forEach(function(r){ ALL["ready:" + r.id] = r; });
+  SETS.forEach(function(st){ ALL["set:" + st.id] = st; });
 
   var region = null;
   function money(n){ return n + " " + CUR; }
@@ -92,10 +99,13 @@
     if (it.t === "ready"){
       return "بوستر " + ALL["ready:" + it.id].ar + " · " + (it.s === "s30" ? "30×40" : "20×30");
     }
+    if (it.t === "set"){
+      return ALL["set:" + it.id].ar + " · " + (it.s === "s30" ? "30×40" : "20×30");
+    }
     return ALL["poster:" + it.id].ar;
   }
   function itemQtyText(it){
-    if (it.t === "poster" || it.t === "ready") return "الكمية " + it.q;
+    if (it.t === "poster" || it.t === "ready" || it.t === "set") return "الكمية " + it.q;
     var s = sizeById[it.s];
     if (s.per) return it.q + " ستيكرة = " + sizeById.s15.price + " + " + (s.price * Math.max(0, it.q - 15));
     return it.q + " باكدج";
@@ -107,11 +117,12 @@
   function itemPrice(it){
     if (it.t === "sticker") return sizeTotal(sizeById[it.s], it.q);
     if (it.t === "ready") return READY_PRICE[it.s === "s30" ? "s30" : "s20"] * it.q;
+    if (it.t === "set") return setPrice(ALL["set:" + it.id], it.s === "s30" ? "s30" : "s20", it.q);
     return ALL["poster:" + it.id].price * it.q;
   }
   function itemLine(it){
     var label = itemLabel(it);
-    var kind = it.t === "poster" ? " (كاستم بتصميمك)" : (it.t === "ready" ? " (تصميم جاهز)" : "");
+    var kind = it.t === "poster" ? " (كاستم بتصميمك)" : (it.t === "ready" ? " (تصميم جاهز)" : (it.t === "set" ? " (طقم بخصم 10%)" : ""));
     return "• " + label + kind + " · " + itemQtyText(it) + " = " + itemPrice(it) + " " + CUR;
   }
   function waLink(items, intro){
@@ -335,6 +346,64 @@
       var h = el.getAttribute("data-href");
       if (h){ location.href = h; return; }
       openViewer(r.img, r.ar);
+    });
+    paint();
+    return el;
+  }
+
+
+  /* ---------- bundle set card ---------- */
+  function setCard(st, href){
+    var el = document.createElement("article");
+    el.className = "card set-card reveal";
+    el.setAttribute("data-search", (st.ar + " " + st.en + " طقم").toLowerCase());
+    if (href) el.setAttribute("data-href", href);
+    el.innerHTML =
+      '<div class="media"><img src="' + imgSrc(st.img) + '" alt="' + st.alt + '" loading="lazy"><span class="tag off">طقم · خصم 10%</span>' +
+        '<button class="zoom" type="button" aria-label="كبّر صورة الطقم">⤢</button></div>' +
+      '<div class="body">' +
+        '<div class="name"><h3 class="serif">' + st.en + '</h3><p class="ar">' + st.ar + '</p></div>' +
+        '<div class="sizes" role="group" aria-label="مقاس الطقم">' +
+          '<button type="button" data-ssize="s20" aria-pressed="true"><b>20×30</b>' + setPrice(st, "s20") + ' ج.م</button>' +
+          '<button type="button" data-ssize="s30" aria-pressed="false"><b>30×40</b>' + setPrice(st, "s30") + ' ج.م</button>' +
+        '</div>' +
+        '<p class="was"><s>' + setFull(st, "s20") + ' ج.م</s> للطقم كامل بدل التلاتة لوحدهم</p>' +
+        '<div class="qty">' +
+          '<button type="button" data-d="-1" aria-label="قلل الكمية">−</button>' +
+          '<span class="val" data-qty>1</span>' +
+          '<button type="button" data-d="1" aria-label="زود الكمية">+</button>' +
+          '<span class="tot" data-tot>' + money(setPrice(st, "s20")) + '</span>' +
+        '</div>' +
+        '<div class="acts2">' +
+          '<button class="btn solid sm" type="button" data-buy>اطلب دلوقتي</button>' +
+          '<button class="add" type="button" data-add>ضيف للسلة</button>' +
+        '</div>' +
+      '</div>';
+    var size = "s20", q = 1;
+    var qtyEl = el.querySelector("[data-qty]"), totEl = el.querySelector("[data-tot]");
+    var wasEl = el.querySelector(".was s");
+    function item(){ return {t:"set", id:st.id, s:size, q:q}; }
+    function paint(){
+      qtyEl.textContent = q;
+      totEl.textContent = money(setPrice(st, size, q));
+      wasEl.textContent = setFull(st, size, q) + " ج.م";
+      el.querySelectorAll("[data-ssize]").forEach(function(b){
+        b.setAttribute("aria-pressed", String(b.getAttribute("data-ssize") === size));
+      });
+    }
+    el.querySelectorAll("[data-ssize]").forEach(function(b){
+      b.addEventListener("click", function(){ size = b.getAttribute("data-ssize"); paint(); });
+    });
+    el.querySelectorAll("[data-d]").forEach(function(b){
+      b.addEventListener("click", function(){ q = Math.max(1, q + parseInt(b.getAttribute("data-d"), 10)); paint(); });
+    });
+    el.querySelector("[data-add]").addEventListener("click", function(){ addToCart(item()); });
+    el.querySelector("[data-buy]").addEventListener("click", function(){ addToCart(item()); openCheckout(); });
+    el.querySelector(".media").addEventListener("click", function(e){
+      if (e.target.closest(".zoom")){ openViewer(st.img, st.ar); return; }
+      var h = el.getAttribute("data-href");
+      if (h){ location.href = h; return; }
+      openViewer(st.img, st.ar);
     });
     paint();
     return el;
@@ -663,6 +732,7 @@
       bl.className = "backlink"; bl.href = "/sticklab/"; bl.textContent = "→ كل المنتجات";
       wrap.insertBefore(bl, wrap.firstChild);
     }
+    SETS.filter(function(st){ return st.cat === CAT.id; }).forEach(function(st){ gp.appendChild(setCard(st)); });
     READY.filter(function(r){ return r.cat === CAT.id; }).forEach(function(r){ gp.appendChild(readyCard(r, productHref(r.id))); });
     var cta = document.createElement("div");
     cta.className = "cat-cta";
