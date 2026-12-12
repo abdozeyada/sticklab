@@ -245,6 +245,12 @@
           <div id="fUploadList"></div>
           <span class="up-err">لازم ترفع صورة لكل فريم في الأوردر.</span>
         </div>
+        <div class="f coupon"><label for="fCoupon">كود الخصم (لو معاك)</label>
+          <div class="coupon-row">
+            <input id="fCoupon" name="coupon" type="text" autocomplete="off" placeholder="اكتب الكود هنا" dir="ltr">
+            <button type="button" id="fCouponApply">تطبيق</button>
+          </div>
+          <p class="coupon-msg" id="fCouponMsg" hidden></p></div>
         <div class="f"><label for="fNote">ملاحظة (اختياري)</label>
           <textarea id="fNote" name="note" placeholder="أي تفاصيل تحب تضيفها"></textarea></div>
         <div class="co-actions">
@@ -257,6 +263,7 @@
       <div class="tick"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg></div>
       <h3>تم استلام طلبك</h3>
       <p>هنكلمك على الرقم اللي كتبته لتأكيد الطلب والشحن.</p>
+      <p class="deposit">بنتفق معاك على حجز بسيط لتأكيد الأوردر قبل التنفيذ.</p>
       <span class="ref" id="coRef"></span>
       <div class="co-sum" id="coSumDone" style="margin-top:14px;text-align:right"></div>
       <div class="co-actions">
