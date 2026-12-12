@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ستيك لاب | ستيكرات وبوسترات على ذوقك</title>
-<meta name="description" content="ستيك لاب: باكدجات ستيكرات وبوسترات 20x30 و30x40، ببرواز أو من غيره. الطلب على واتساب، والشحن حسب المنطقة لجميع المحافظات.">
+<meta name="description" content="ستيك لاب: باكدجات ستيكرات وبوسترات 20x30 و30x40، ببرواز أو من غيره. الطلب من الموقع، والتأكيد على التليفون، والشحن حسب المنطقة لجميع المحافظات.">
 <meta name="theme-color" content="#0A0A0A">
 <meta property="og:title" content="ستيك لاب | ستيكرات وبوسترات على ذوقك">
-<meta property="og:description" content="باكدجات ستيكرات وبوسترات، والطلب على واتساب.">
+<meta property="og:description" content="باكدجات ستيكرات وبوسترات، والطلب من الموقع.">
 <meta property="og:type" content="website">
 <link rel="stylesheet" href="assets/fonts/fonts.css">
 <link rel="icon" href="assets/img/sl-mark.png">
@@ -428,6 +428,7 @@
         <p class="rand reveal"><b>الستيكرات جوه الباكدج بتتجي عشوائي من المجموعة،</b> مش انت اللي بتختارها واحدة واحدة.</p>
       </header>
       <div class="grid" id="gridStickers"></div>
+    </div>
       </div>
 
       <div class="view" id="frames">
@@ -446,10 +447,10 @@
       <header class="sec-h reveal">
         <span class="num latin">03 / Shipping</span>
         <h2>الشحن</h2>
-        <p>الشحن بيتحسب حسب المنطقة. اختار منطقتك، والسعر هيتضاف على الأوردر في رسالة الواتساب.</p>
+        <p>الشحن بيتحسب حسب المنطقة. اختار منطقتك، والسعر هيتضاف على الأوردر في صفحة الطلب.</p>
       </header>
       <div class="ship-grid" id="shipGrid"></div>
-      <p class="ship-note reveal">الأسعار للشحن لكل أوردر. لو منطقتك مش واضحة في القائمة، كلّمنا على واتساب وبنظبطها معاك.</p>
+      <p class="ship-note reveal">الأسعار للشحن لكل أوردر. لو منطقتك مش واضحة في القائمة، كلّمنا على 01125874154 وبنظبطها معاك.</p>
       <p class="ship-pick reveal" id="shipPick"></p>
     </div>
   </section>
@@ -563,7 +564,7 @@
       <select id="regionSel">
         <option value="">اختار المنطقة</option>
       </select>
-      <p class="img-note" id="imgNote" hidden><b>في السلة بوستر كاستم.</b> بعد ما تبعت الرسالة، ابعت صورة البوستر على نفس شات الواتساب.</p>
+      <p class="img-note" id="imgNote" hidden><b>في السلة فريم بتصميمك.</b> هترفع صورة الفريم في صفحة الطلب قبل ما تبعت.</p>
       <div class="row"><span>المنتجات</span><span id="cartSum">0 ج.م</span></div>
       <div class="row"><span>الشحن</span><span id="cartShip">حسب المنطقة</span></div>
       <div class="row total"><span>الإجمالي</span><b id="cartGrand">0 ج.م</b></div>
@@ -805,7 +806,7 @@
     regionSel.value = region ? region.id : "";
     shipPick.innerHTML = region
       ? 'الشحن لمنطقتك: <b>' + money(region.fee) + '</b> · ' + region.ar
-      : 'لسه مختارتش منطقة. اختار من فوق، أو من جوه السلة، والشحن هيتحسب في رسالة الواتساب.';
+      : 'لسه مختارتش منطقة. اختار من فوق، أو من جوه السلة، والشحن هيتحسب في صفحة الطلب.';
     repaintAll();
   }
   regionSel.addEventListener("change", function(){ setRegion(regionSel.value); });
