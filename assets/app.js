@@ -2,7 +2,11 @@
   "use strict";
   var SINGLE = window.SL_SINGLE || null;
   var PAGE = window.SL_PAGE || null;
-  var WA = "201125874154";
+  /* ====== رقم واتساب المتجر ======
+     كل روابط الواتساب في المتجر بتتبني من السطر ده وبس. بدّل الرقم من هنا.
+     الصيغة دولية: كود مصر 20 وبعدها الرقم بدون الصفر اللي في الأول. */
+  var WA_NUMBER = "201125874154";
+  var STORE_URL = "https://abdozeyada.github.io/sticklab";
   var CUR = "ج.م";
 
   var REGIONS = [
@@ -196,7 +200,7 @@
     } else {
       lines.push("الشحن: حسب المنطقة (هحدد منطقتي معاك)");
     }
-    return "https://wa.me/" + WA + "?text=" + encodeURIComponent(lines.join("\n"));
+    return "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(lines.join("\n"));
   }
   var INTRO_ONE = "أهلاً ستيك لاب، عايز أطلب:";
   var INTRO_CART = "أهلاً ستيك لاب، عايز أطلب الأوردر ده:";
@@ -283,7 +287,7 @@
       });
     });
     el.querySelector("[data-add]").addEventListener("click", function(){ addToCart(item()); });
-    el.querySelector("[data-buy]").addEventListener("click", function(){ addToCart(item()); openCheckout(); });
+    el.querySelector("[data-buy]").addEventListener("click", function(){ buyNow(item()); });
     el.querySelector(".media").addEventListener("click", function(e){
       if (e.target.closest(".zoom")){ openViewer(imgSrc(c.img), "ستيكرات " + c.ar); return; }
       var h = el.getAttribute("data-href");
@@ -334,7 +338,7 @@
       });
     });
     el.querySelector("[data-add]").addEventListener("click", function(){ addToCart(item()); });
-    el.querySelector("[data-buy]").addEventListener("click", function(){ addToCart(item()); openCheckout(); });
+    el.querySelector("[data-buy]").addEventListener("click", function(){ buyNow(item()); });
     el.querySelector(".media").addEventListener("click", function(e){
       if (e.target.closest(".zoom")){ openViewer(imgSrc(p.img), p.ar); return; }
       var h = el.getAttribute("data-href");
@@ -395,7 +399,7 @@
       });
     });
     el.querySelector("[data-add]").addEventListener("click", function(){ addToCart(item()); });
-    el.querySelector("[data-buy]").addEventListener("click", function(){ addToCart(item()); openCheckout(); });
+    el.querySelector("[data-buy]").addEventListener("click", function(){ buyNow(item()); });
     el.querySelector(".media").addEventListener("click", function(e){
       if (e.target.closest(".zoom")){ openViewer(imgSrc(r.img), r.ar); return; }
       var h = el.getAttribute("data-href");
@@ -453,7 +457,7 @@
       b.addEventListener("click", function(){ q = Math.max(1, q + parseInt(b.getAttribute("data-d"), 10)); paint(); });
     });
     el.querySelector("[data-add]").addEventListener("click", function(){ addToCart(item()); });
-    el.querySelector("[data-buy]").addEventListener("click", function(){ addToCart(item()); openCheckout(); });
+    el.querySelector("[data-buy]").addEventListener("click", function(){ buyNow(item()); });
     el.querySelector(".media").addEventListener("click", function(e){
       if (e.target.closest(".zoom")){ openViewer(imgSrc(st.img), st.ar); return; }
       var h = el.getAttribute("data-href");
@@ -524,6 +528,30 @@
     repaintAll();
   }
   regionSel.addEventListener("change", function(){ setRegion(regionSel.value); });
+
+  /* لينك صفحة المنتج، بيتحط في رسالة الواتساب */
+  function itemUrl(it){
+    if (it.t === "ready" || it.t === "sticker" || it.t === "poster") return STORE_URL + "/p/" + it.id + "/";
+    if (it.t === "set"){ var st = ALL["set:" + it.id]; return STORE_URL + "/pc/" + (st && st.cat ? st.cat : "football") + "/"; }
+    return STORE_URL;
+  }
+  /* يفتح واتساب برسالة جاهزة، ويرجّع اللينك (للتست) */
+  function waSend(text){
+    var url = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(text);
+    window.open(url, "_blank", "noopener");
+    return url;
+  }
+  /* اطلب دلوقتي من كارت أو من صفحة المنتج: يفتح واتساب بالتصميم والمقاس والسعر */
+  function buyNow(it){
+    return waSend([
+      "عايز أطلب التصميم ده من ستيك لاب:",
+      "",
+      itemLine(it),
+      "لينك التصميم: " + itemUrl(it),
+      "",
+      "ابعتلي اسمك وعنوانك (المحافظة، المدينة، الشارع، رقم العمارة) وأنا أأكد الطلب والشحن."
+    ].join("\n"));
+  }
 
   /* ---------- cart ---------- */
   var cart = [];
@@ -1037,9 +1065,21 @@
     rows += '<div class="r tot"><span>الإجمالي</span><b>' + money(sub - disc + fee) + '</b></div>';
     return rows;
   }
+  var waOrderBtn = document.getElementById("waOrder");
+  if (waOrderBtn) waOrderBtn.addEventListener("click", function(){
+    if (!cart.length) return;
+    var o = orderPayload(), txt = orderText(o);
+    if (!o.name || !o.address){
+      txt += "\n\nابعتلي اسمك وعنوانك (المحافظة، المدينة، الشارع، رقم العمارة) وأنا أأكد الطلب والشحن.";
+    }
+    waSend(txt);
+  });
   function openCheckout(){
     if (!cart.length) return;
     coForm.hidden = false; coDone.hidden = true;
+    orderErr("");
+    var pb = document.getElementById("placeOrder");
+    if (pb){ pb.disabled = false; pb.textContent = "أكد الطلب"; }
     if (fCoupon && couponCode){ fCoupon.value = couponCode; applyCoupon(); }
     coSum.innerHTML = summaryHTML();
     renderUploads();
@@ -1278,7 +1318,7 @@
     var lines = ["طلب جديد من الموقع · " + o.ref, "", o.name, o.phone, o.region, o.address];
     if (o.note) lines.push("ملاحظة: " + o.note);
     lines.push("");
-    cart.forEach(function(it){ lines.push(itemLine(it)); });
+    cart.forEach(function(it){ lines.push(itemLine(it)); lines.push(itemUrl(it)); });
     lines.push("", "المنتجات: " + money(o.subtotal));
     if (o.discount > 0) lines.push("الخصم (" + o.coupon + "): - " + money(o.discount));
     if (o.coupon && !o.discount) lines.push("كود الخصم المطلوب: " + o.coupon + " (يتأكد على التليفون)");
@@ -1315,18 +1355,31 @@
       "ملاحظة": (o.note || "-") + (o.freeShipping ? " · شحن مجاني" : "") +
         (hasFrame() ? " · الصور بتوصل في إيميل منفصل بنفس رقم الطلب" : "")
     };
-    return fetch(DELIVERY.endpoint, {
-      method: "POST",
-      headers: {"Content-Type": "application/json", "Accept": "application/json"},
-      body: JSON.stringify(payload)
-    }).then(function(r){
-      return r.text().then(function(t){
-        var j = null;
-        try { j = JSON.parse(t); } catch (e) {}
-        var ok = r.ok && j && (j.success === true || String(j.success).toLowerCase() === "true");
-        if (!ok) throw new Error("sink " + r.status);
-        return true;
-      });
+    var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    return new Promise(function(resolve, reject){
+      var settled = false;
+      var timer = setTimeout(function(){
+        if (settled) return;
+        settled = true;
+        try { if (ctrl) ctrl.abort(); } catch (e) {}
+        reject(new Error("timeout"));
+      }, 10000);
+      function ok(v){ if (settled) return; settled = true; clearTimeout(timer); resolve(v); }
+      function no(e){ if (settled) return; settled = true; clearTimeout(timer); reject(e); }
+      fetch(DELIVERY.endpoint, {
+        method: "POST",
+        headers: {"Content-Type": "application/json", "Accept": "application/json"},
+        body: JSON.stringify(payload),
+        signal: ctrl ? ctrl.signal : undefined
+      }).then(function(r){
+        return r.text().then(function(t){
+          var j = null;
+          try { j = JSON.parse(t); } catch (e) {}
+          var good = r.ok && j && (j.success === true || String(j.success).toLowerCase() === "true");
+          if (!good) throw new Error("sink " + r.status);
+          return true;
+        });
+      }).then(ok, no);
     });
   }
   document.getElementById("orderForm").addEventListener("submit", function(e){
@@ -1339,7 +1392,9 @@
     btn.disabled = true; btn.textContent = "بنسجل الطلب...";
     function fail(){
       btn.disabled = false; btn.textContent = "أكد الطلب";
-      orderErr("مقدرناش نسجل الأوردر. جرّب تاني بعد شوية، أو كلّمنا على 01125874154 ونعمله معاك على التليفون.");
+      orderErr("مقدرناش نسجل الأوردر دلوقتي. جرّب «أكد الطلب» تاني، أو اضغط «ابعت الأوردر على واتساب» تحت وابعتهولنا على طول.");
+      var wb = document.getElementById("waOrder");
+      if (wb){ wb.classList.add("flash"); setTimeout(function(){ wb.classList.remove("flash"); }, 4000); }
     }
     function done(){
       btn.disabled = false; btn.textContent = "أكد الطلب";
