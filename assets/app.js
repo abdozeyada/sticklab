@@ -685,6 +685,23 @@
     }
     var p = sec.querySelector("p"); if (p) p.textContent = text;
   }
+  function pvSetup(el, desc, back){
+    el.classList.add("pv-card");
+    document.querySelectorAll("#frames .sec-h, #stickers .sec-h").forEach(function(x){ x.hidden = true; });
+    var bl = document.querySelector(".backlink"); if (bl) bl.hidden = true;
+    var body = el.querySelector(".body");
+    if (body && desc){
+      var d = document.createElement("p");
+      d.className = "pv-desc"; d.textContent = desc;
+      body.appendChild(d);
+    }
+    if (body && back){
+      var a = document.createElement("a");
+      a.className = "pv-back"; a.href = back.href; a.textContent = back.text;
+      body.appendChild(a);
+    }
+    return el;
+  }
   function renderRelated(){
     var host = document.getElementById("gridRelated"), sec = document.getElementById("related");
     if (!host || !sec || !SINGLE) return;
@@ -722,7 +739,9 @@
     }
     if (SINGLE.t === "ready" && ALL["ready:" + SINGLE.id]){
       var rr = ALL["ready:" + SINGLE.id];
-      gp.appendChild(readyCard(rr));
+      var catO = READY_CATS.filter(function(c){ return c.id === rr.cat; })[0];
+      var rcEl = pvSetup(readyCard(rr), READY_DESC, {href:"/sticklab/pc/" + rr.cat + "/", text:"→ كل تصميمات " + (catO ? catO.name : "")});
+      gp.parentNode.appendChild(rcEl); gp.hidden = true;
       document.querySelectorAll(".view").forEach(function(v){ v.classList.toggle("on", v.id === "frames"); });
       var stx = document.getElementById("stickers"); if (stx) stx.hidden = true;
       var rs = document.getElementById("readySec"); if (rs) rs.hidden = true;
@@ -731,19 +750,21 @@
       setHeader("READY POSTER", rr.en, READY_DESC);
     } else if (SINGLE.t === "sticker" && ALL["sticker:" + SINGLE.id]){
       var sc = ALL["sticker:" + SINGLE.id];
-      gs.appendChild(stickerCard(sc));
+      var scEl = pvSetup(stickerCard(sc), premiumDesc(sc.ar) + " اختار حجم الباكدج والسعر بيتحسب على طول.", {href:"/sticklab/", text:"→ كل مجموعات الستيكرات"});
+      gs.parentNode.appendChild(scEl); gs.hidden = true;
       var fr = document.getElementById("frames"); if (fr) fr.hidden = true;
       setHeader("STICKER COLLECTION", sc.en, premiumDesc(sc.ar) + " اختار حجم الباكدج والسعر بيتحسب على طول.");
     } else if (SINGLE.t === "poster" && ALL["poster:" + SINGLE.id]){
       var sp = ALL["poster:" + SINGLE.id];
-      gp.appendChild(posterCard(sp));
+      var spEl = pvSetup(posterCard(sp), FRAME_DESC, {href:"/sticklab/frames/", text:"→ كل الفريمات"});
+      gp.parentNode.appendChild(spEl); gp.hidden = true;
       document.querySelectorAll(".view").forEach(function(v){ v.classList.toggle("on", v.id === "frames"); });
       var st = document.getElementById("stickers"); if (st) st.hidden = true;
       setHeader("FRAME", sp.ar, FRAME_DESC);
     }
     /* sticky order bar: mirrors the card's total, appears once the card buttons scroll away */
     (function(){
-      var card = document.querySelector("#gridStickers .card, #gridPosters .card");
+      var card = document.querySelector(".pv-card") || document.querySelector("#gridStickers .card, #gridPosters .card");
       if (!card) return;
       var nameEl = card.querySelector(".name h3");
       var subEl = card.querySelector(".name .ar");
