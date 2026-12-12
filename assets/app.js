@@ -494,6 +494,53 @@
       var st = document.getElementById("stickers"); if (st) st.hidden = true;
       setHeader("FRAME", sp.ar, "فريم بصورتك أنت · " + sp.en + " · بترفع الصورة في صفحة الطلب وبتوصلنا مع الأوردر.");
     }
+    /* sticky order bar: mirrors the card's total, appears once the card buttons scroll away */
+    (function(){
+      var card = document.querySelector("#gridStickers .card, #gridPosters .card");
+      if (!card) return;
+      var nameEl = card.querySelector(".name h3");
+      var subEl = card.querySelector(".name .ar");
+      var bar = document.createElement("div");
+      bar.className = "stickybar";
+      bar.innerHTML = '<div class="sb-info"><b></b><span class="sb-sub"></span></div><span class="sb-tot"></span>' +
+        '<button class="btn solid sm" type="button">اطلب دلوقتي</button>';
+      bar.querySelector(".sb-info b").textContent = nameEl ? nameEl.textContent : "";
+      bar.querySelector(".sb-sub").textContent = subEl ? subEl.textContent : "";
+      document.body.appendChild(bar);
+      var tot = bar.querySelector(".sb-tot");
+      function sync(){
+        var t = card.querySelector("[data-tot]");
+        tot.textContent = t ? t.textContent : "";
+      }
+      sync();
+      new MutationObserver(sync).observe(card, {subtree:true, childList:true, characterData:true});
+      bar.querySelector("button").addEventListener("click", function(){
+        var b = card.querySelector("[data-buy]");
+        if (b) b.click();
+      });
+      var img = card.querySelector(".media img");
+      if (img){ img.loading = "eager"; img.setAttribute("fetchpriority","high"); }
+      var acts = card.querySelector(".acts2");
+      var order = document.getElementById("order");
+      var ticking = false;
+      function paint(){
+        ticking = false;
+        if (!acts) return;
+        var past = acts.getBoundingClientRect().bottom < -8;
+        var inOrder = false;
+        if (order){
+          var r = order.getBoundingClientRect();
+          inOrder = r.top < window.innerHeight * 0.55 && r.bottom > 0;
+        }
+        var on = past && !inOrder;
+        bar.classList.toggle("show", on);
+        document.body.classList.toggle("hasbar", on);
+      }
+      function onScroll(){ if (!ticking){ ticking = true; requestAnimationFrame(paint); } }
+      window.addEventListener("scroll", onScroll, {passive:true});
+      window.addEventListener("resize", onScroll, {passive:true});
+      paint();
+    })();
     renderRelated();
   } else {
     STICKERS.forEach(function(c){ gs.appendChild(stickerCard(c, productHref(c.id))); });
