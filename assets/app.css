@@ -534,7 +534,9 @@
 
   /* reviews */
   .rev-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;align-items:start}
-  .rev{margin:0;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:16px 15px}
+  .rev{margin:0;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:10px 10px 14px}
+  .rev img{width:100%;display:block;border-radius:8px;background:#0B0B0B}
+  .rev blockquote{margin:0;padding:11px 6px 0}
   .rev p{margin:0;font-size:13px;line-height:1.9;color:#E4E4E4}
   .rev p::before{content:"\201C";font-family:var(--serif);font-size:26px;color:var(--muted);line-height:0;vertical-align:-6px;margin-inline-end:4px}
   .rev-photo{margin:0;border:1px solid var(--line);background:var(--panel);border-radius:12px;overflow:hidden}
