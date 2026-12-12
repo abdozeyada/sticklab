@@ -55,13 +55,12 @@
     {id:"pf-barca-1", cat:"football", ar:"برشلونة · الشعار والخطوط", en:"Barcelona Crest", img:"assets/img/pf-barca-1.jpg", alt:"بوستر برشلونة بالشعار والخطوط على خلفية سودا"},
     {id:"pf-barca-2", cat:"football", ar:"برشلونة · التلاتي", en:"Barcelona MSN", img:"assets/img/pf-barca-2.jpg", alt:"بوستر برشلونة بميسي وسواريز ونيمار"},
     {id:"pf-barca-3", cat:"football", ar:"برشلونة · BARCA", en:"Barca Type", img:"assets/img/pf-barca-3.jpg", alt:"بوستر برشلونة بخلفية الخطوط وكلمة BARCA"},
-    {id:"pf-messi", cat:"football", ar:"ميسي · برشلونة", en:"Messi · Barcelona", img:"assets/img/pf-messi.jpg", alt:"بوستر ميسي بقميص برشلونة وكلمة Messi."},
     {id:"pf-rma-1", cat:"football", ar:"ريال مدريد · Heritage", en:"Real Madrid Heritage", img:"assets/img/pf-rma-1.jpg", alt:"بوستر ريال مدريد بكولاج تاريخ النادي"},
     {id:"pf-rma-2", cat:"football", ar:"ريال مدريد · الشعار", en:"Real Madrid Crest", img:"assets/img/pf-rma-2.jpg", alt:"بوستر ريال مدريد بالشعار على قماش رمادي"},
     {id:"pf-rma-3", cat:"football", ar:"ريال مدريد · الفريق", en:"Real Madrid Squad", img:"assets/img/pf-rma-3.jpg", alt:"بوستر ريال مدريد براموس ومودريتش ورونالدو"},
     {id:"pf-ronaldo", cat:"football", ar:"رونالدو · مانشستر يونايتد", en:"Ronaldo · Man United", img:"assets/img/pf-ronaldo.jpg", alt:"بوستر رونالدو بقميص مانشستر يونايتد"},
     {id:"pf-maaloul", cat:"football", ar:"معلول · الأهلي", en:"Maaloul · Al Ahly", img:"assets/img/pf-maaloul.jpg", alt:"بوستر معلول بقميص الأهلي رقم 21"},
-    {id:"pf-hadary", cat:"football", ar:"الحضري · منتخب مصر", en:"El Hadary · Egypt", img:"assets/img/pf-hadary.jpg", alt:"بوستر الحضري بقميص منتخب مصر"},
+    {id:"pf-hadary", cat:"football", ar:"أبو تريكة · منتخب مصر", en:"Aboutrika · Egypt", img:"assets/img/pf-hadary.jpg", alt:"بوستر أبو تريكة بقميص منتخب مصر رافع كأس أمم أفريقيا وكلمة الحرية"},
     {id:"pf-car-amg", cat:"cars", ar:"مرسيدس AMG GT", en:"Mercedes AMG GT", img:"assets/img/pf-car-amg.jpg", alt:"بوستر مرسيدس AMG GT بلاك سيريز"},
     {id:"pf-car-red", cat:"cars", ar:"أودي R8", en:"Audi R8", img:"assets/img/pf-car-red.jpg", alt:"بوستر أودي R8 حمرا"},
     {id:"pf-car-m5", cat:"cars", ar:"بي إم دبليو M5", en:"BMW M5", img:"assets/img/pf-car-m5.jpg", alt:"بوستر بي إم دبليو M5 رمادي"},
@@ -574,6 +573,8 @@
         if (!it || !it.t) return false;
         if (it.t === "sticker") return !!(ALL["sticker:" + it.id] && sizeById[it.s]);
         if (it.t === "poster") return !!ALL["poster:" + it.id];
+        if (it.t === "ready") return !!ALL["ready:" + it.id];
+        if (it.t === "set") return !!ALL["set:" + it.id];
         return false;
       }).map(function(it){
         return {t: it.t, id: it.id, s: it.s, q: Math.max(1, parseInt(it.q, 10) || 1)};
@@ -918,11 +919,19 @@
       qSug.hidden = true;
     });
   }
+  function norm(s){
+    return (s || "").toLowerCase()
+      .replace(/[\u0623\u0625\u0622\u0671]/g, "\u0627")
+      .replace(/\u0649/g, "\u064a").replace(/\u0626/g, "\u064a")
+      .replace(/\u0624/g, "\u0648").replace(/\u0629/g, "\u0647")
+      .replace(/[\u0640\u064b-\u0652\u0670]/g, "")
+      .replace(/\s+/g, " ").trim();
+  }
   function applyFilter(){
-    var term = (qInput.value || "").trim().toLowerCase();
+    var term = norm(qInput.value);
     var shown = 0;
     document.querySelectorAll(".view .card").forEach(function(card){
-      var hay = card.getAttribute("data-search") || "";
+      var hay = norm(card.getAttribute("data-search"));
       var ok = !term || hay.indexOf(term) > -1;
       card.hidden = !ok;
       if (ok) shown++;
