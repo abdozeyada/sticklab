@@ -1167,7 +1167,16 @@
       });
       var upWrap = document.getElementById("fUploadWrap");
       if (upWrap) upWrap.classList.toggle("bad", missing > 0);
-      if (missing || !ins.length) ok = false;
+      if (missing || !ins.length){
+        ok = false;
+        /* الفريم بتصميمك مش بيكمل من غير صورة: رسالة واضحة + نوديه على مكان الرفع */
+        orderErr("الفريم بتصميمك محتاج صورة. ارفع صورة لكل فريم في الأوردر، وبعدها اضغط «أكد الطلب» تاني.");
+        if (upWrap){
+          try { upWrap.scrollIntoView({block: "center", behavior: "smooth"}); } catch (e) { upWrap.scrollIntoView(); }
+        }
+        var empty = ins.filter(function(x){ return !(x.files && x.files.length); })[0];
+        if (empty) setTimeout(function(){ try { empty.focus({preventScroll: true}); } catch (e) { try { empty.focus(); } catch (e2) {} } }, 250);
+      }
     }
     return ok;
   }
@@ -1236,7 +1245,7 @@
         node.className = "f upload";
         node.setAttribute("data-key", slot.key);
         node.innerHTML = '<label></label><input name="attachment' + (i + 1) + '" type="file" accept="image/*">' +
-          '<span class="err">لازم ترفع صورة الفريم ده.</span>';
+          '<span class="err">لازم ترفع صورة الفريم ده قبل ما تأكد الطلب.</span>';
         node.querySelector("label").textContent = slot.label;
         var inp = node.querySelector("input");
         inp.id = "fFile-" + slot.key.replace(/[^a-z0-9]/gi, "");
