@@ -9,7 +9,7 @@
   var STORE_URL = "https://abdozeyada.github.io/sticklab";
   /* لينك الـ Apps Script بعد النشر (Web app /exec). فاضي = التيليجرام مقفول.
      التوكن مش هنا، هو محفوظ في Script Properties على السيرفر. */
-  var TELEGRAM_URL = "";
+  var TELEGRAM_URL = "https://script.google.com/macros/s/AKfycbyQXqPSFACWMGXo1LJmSeWN0l-VKzHSwg08xCUY9HggzcMdKPGuqTUrKViKLfOIfTIh/exec";
   var CUR = "ج.م";
 
   var REGIONS = [
