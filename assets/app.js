@@ -281,10 +281,10 @@
     el.querySelector("[data-add]").addEventListener("click", function(){ addToCart(item()); });
     el.querySelector("[data-buy]").addEventListener("click", function(){ addToCart(item()); openCheckout(); });
     el.querySelector(".media").addEventListener("click", function(e){
-      if (e.target.closest(".zoom")){ openViewer(p.img, p.ar); return; }
+      if (e.target.closest(".zoom")){ openViewer(imgSrc(p.img), p.ar); return; }
       var h = el.getAttribute("data-href");
       if (h){ location.href = h; return; }
-      openViewer(p.img, p.ar);
+      openViewer(imgSrc(p.img), p.ar);
     });
     paint();
     return el;
@@ -342,10 +342,10 @@
     el.querySelector("[data-add]").addEventListener("click", function(){ addToCart(item()); });
     el.querySelector("[data-buy]").addEventListener("click", function(){ addToCart(item()); openCheckout(); });
     el.querySelector(".media").addEventListener("click", function(e){
-      if (e.target.closest(".zoom")){ openViewer(r.img, r.ar); return; }
+      if (e.target.closest(".zoom")){ openViewer(imgSrc(r.img), r.ar); return; }
       var h = el.getAttribute("data-href");
       if (h){ location.href = h; return; }
-      openViewer(r.img, r.ar);
+      openViewer(imgSrc(r.img), r.ar);
     });
     paint();
     return el;
@@ -400,10 +400,10 @@
     el.querySelector("[data-add]").addEventListener("click", function(){ addToCart(item()); });
     el.querySelector("[data-buy]").addEventListener("click", function(){ addToCart(item()); openCheckout(); });
     el.querySelector(".media").addEventListener("click", function(e){
-      if (e.target.closest(".zoom")){ openViewer(st.img, st.ar); return; }
+      if (e.target.closest(".zoom")){ openViewer(imgSrc(st.img), st.ar); return; }
       var h = el.getAttribute("data-href");
       if (h){ location.href = h; return; }
-      openViewer(st.img, st.ar);
+      openViewer(imgSrc(st.img), st.ar);
     });
     paint();
     return el;
