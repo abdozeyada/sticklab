@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8"><title>mp test</title></head><body>
+<p>FormSubmit multipart variants test.</p>
+
+<form id="fA" action="https://formsubmit.co/52fbeb0ed730d2a22f163bebff05f587" method="POST" enctype="multipart/form-data">
+  <input type="hidden" name="_subject" value="MPTEST A single-input-multiple">
+  <input type="hidden" name="_captcha" value="false">
+  <input type="hidden" name="_template" value="table">
+  <input type="hidden" name="note" value="variant A">
+  <input type="file" name="attachment" id="a1" multiple accept="image/*">
+  <button type="submit">A</button>
+</form>
+
+<form id="fB" action="https://formsubmit.co/52fbeb0ed730d2a22f163bebff05f587" method="POST" enctype="multipart/form-data">
+  <input type="hidden" name="_subject" value="MPTEST B distinct-names">
+  <input type="hidden" name="_captcha" value="false">
+  <input type="hidden" name="_template" value="table">
+  <input type="hidden" name="note" value="variant B">
+  <input type="file" name="attachment1" id="b1" accept="image/*">
+  <input type="file" name="attachment2" id="b2" accept="image/*">
+  <button type="submit">B</button>
+</form>
+
+<form id="fC" action="https://formsubmit.co/52fbeb0ed730d2a22f163bebff05f587" method="POST" enctype="multipart/form-data" target="sink">
+  <input type="hidden" name="_subject" value="MPTEST C same-name-two-inputs">
+  <input type="hidden" name="_captcha" value="false">
+  <input type="hidden" name="_template" value="table">
+  <input type="hidden" name="note" value="variant C">
+  <input type="file" name="attachment" id="c1" accept="image/*">
+  <input type="file" name="attachment" id="c2" accept="image/*">
+  <button type="submit">C</button>
+</form>
+<iframe name="sink" style="display:none"></iframe>
+</body></html>
