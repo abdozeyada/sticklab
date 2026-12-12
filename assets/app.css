@@ -627,3 +627,5 @@
 
   /* زرار الواتساب في نافذة الطلب: بينوّر لما الإرسال يفشل */
   .co-actions .btn.flash{background:rgba(217,161,91,.16);border-color:var(--accent);color:#fff}
+
+  .co-done .co-relay{margin:2px 0 0;font-size:11.5px;color:#9C9C9C;line-height:1.7}
