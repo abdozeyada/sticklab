@@ -892,6 +892,8 @@
 
   function repaintAll(){
     renderUploads();
+    var coSumEl = document.getElementById("coSum");
+    if (coSumEl) coSumEl.innerHTML = summaryHTML();
     var sub = subtotal(), n = pieces();
     countEl.textContent = n ? (n + " قطعة في السلة") : "السلة فاضية";
     totalEl.textContent = money(sub);
