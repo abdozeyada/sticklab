@@ -1111,13 +1111,25 @@
 
   function wrapOf(el){ return el.parentNode; }
   function bad(el, on){ wrapOf(el).classList.toggle("bad", !!on); }
+  /* رقم الموبايل بأي طريقة كتابة: 01125874109 / 1125874109 / +201125874109 /
+     201125874109 / 00201125874109. بنشيل المسافات والشرطات وكود الدولة،
+     وبنحفظه دايماً بالصفر في الأول. */
+  function normPhone(raw){
+    var s = String(raw || "").trim().replace(/[\s\-\(\)\.]/g, "");
+    if (s.charAt(0) === "+") s = s.slice(1);
+    if (s.indexOf("00") === 0) s = s.slice(2);
+    if (s.indexOf("20") === 0 && s.length > 11) s = "0" + s.slice(2);
+    if (s.length === 10 && s.charAt(0) === "1") s = "0" + s;
+    return s;
+  }
+  function phoneOk(v){ return /^01[0125][0-9]{8}$/.test(v); }
   function validate(){
     var ok = true;
     var name = document.getElementById("fName"), phone = document.getElementById("fPhone"),
         addr = document.getElementById("fAddr"), reg = fRegion;
     var nameOk = name.value.trim().length >= 3; bad(name, !nameOk); if (!nameOk) ok = false;
-    var digits = phone.value.replace(/[^0-9]/g, "");
-    var phoneOk = /^01[0125][0-9]{8}$/.test(digits); bad(phone, !phoneOk); if (!phoneOk) ok = false;
+    var digits = normPhone(phone.value);
+    var phoneGood = phoneOk(digits); bad(phone, !phoneGood); if (!phoneGood) ok = false;
     var addrOk = addr.value.trim().length >= 10; bad(addr, !addrOk); if (!addrOk) ok = false;
     var regOk = !!reg.value; bad(reg, !regOk); if (!regOk) ok = false;
     if (hasFrame()){
@@ -1135,6 +1147,10 @@
   }
   ["fName","fPhone","fAddr"].forEach(function(id){
     document.getElementById(id).addEventListener("input", function(){ bad(this, false); });
+  });
+  document.getElementById("fPhone").addEventListener("blur", function(){
+    var v = normPhone(this.value);
+    if (v) this.value = v;
   });
   fRegion.addEventListener("change", function(){ bad(this, false); setRegion(this.value); coSum.innerHTML = summaryHTML(); });
 
@@ -1288,7 +1304,7 @@
       ref: makeRef(),
       created: new Date().toISOString(),
       name: document.getElementById("fName").value.trim(),
-      phone: document.getElementById("fPhone").value.replace(/[^0-9]/g, ""),
+      phone: normPhone(document.getElementById("fPhone").value),
       address: document.getElementById("fAddr").value.trim(),
       note: document.getElementById("fNote").value.trim(),
       region: region ? region.ar : "",
@@ -1471,6 +1487,18 @@
   });
 
   retryQueue();
+
+  /* ستينج الافتتاح: مرة واحدة في الجلسة، ومش بيمنع أي حاجة تحته */
+  (function introSting(){
+    var el = document.getElementById("intro");
+    if (!el) return;
+    try { if (sessionStorage.getItem("sticklab.intro") === "1") return; } catch (e) {}
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    el.hidden = false;
+    try { sessionStorage.setItem("sticklab.intro", "1"); } catch (e) {}
+    setTimeout(function(){ el.classList.add("out"); }, 1000);
+    setTimeout(function(){ el.hidden = true; }, 1420);
+  })();
   var top = document.getElementById("topbar");
   function onScroll(){ top.classList.toggle("stuck", window.scrollY > 24); }
   window.addEventListener("scroll", onScroll, {passive:true});
