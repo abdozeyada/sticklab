@@ -593,6 +593,7 @@
     closeDrawer(); openCheckout();
   });
   document.getElementById("openCart").addEventListener("click", function(){
+    repaintAll();
     drawer.classList.add("on"); drawer.setAttribute("aria-hidden", "false");
   });
   document.getElementById("closeCart").addEventListener("click", closeDrawer);
@@ -1006,6 +1007,7 @@
       fCouponMsg.textContent = "الكود " + code + " هيتراجع معاك على التليفون قبل تأكيد الطلب، ولو سليم بيتطبق على الأوردر.";
     }
     coSum.innerHTML = summaryHTML();
+    repaintAll();
   }
   if (fCouponApply) fCouponApply.addEventListener("click", applyCoupon);
   if (fCoupon){
