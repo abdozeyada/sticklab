@@ -693,6 +693,10 @@
       var cl3 = document.getElementById("catLinks"); if (cl3) cl3.hidden = true;
       setFramesHead("CUSTOM FRAMES", "فريمات بصورتك", FRAME_DESC);
       POSTERS.forEach(function(p){ gp.appendChild(posterCard(p, productHref(p.id))); });
+      var ctaC = document.createElement("div");
+      ctaC.className = "cat-cta";
+      ctaC.innerHTML = '<p>أو اختار من التصميمات الجاهزة، من غير ما ترفع صورة.</p><a class="btn solid" href="/sticklab/ready/">شوف البوسترات الجاهزة · من ' + READY_PRICE.s20 + ' ' + CUR + '</a>';
+      (gp.parentNode || gp).appendChild(ctaC);
     } else {
       var gpc = document.getElementById("gridPosters"); if (gpc) gpc.hidden = true;
       setFramesHead("READY POSTERS", "بوسترات بتصميمات جاهزة", READY_DESC);
@@ -707,6 +711,11 @@
       }
       var grr = document.getElementById("gridReady");
       if (grr) READY.forEach(function(r){ grr.appendChild(readyCard(r, productHref(r.id))); });
+      var ctaR = document.createElement("div");
+      ctaR.className = "cat-cta";
+      ctaR.innerHTML = '<p>عايز صورتك أنت على البوستر؟</p><a class="btn solid" href="/sticklab/frames/">اعمل فريم بتصميمك · من ' + POSTERS[0].price + ' ' + CUR + '</a>';
+      var hostR = document.getElementById("readySec") || grr;
+      if (hostR) hostR.appendChild(ctaR);
     }
   } else {
     STICKERS.forEach(function(c){ gs.appendChild(stickerCard(c, productHref(c.id))); });
