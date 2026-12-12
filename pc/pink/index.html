@@ -51,9 +51,9 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="/sticklab/assets/fonts/fonts.css?v=20261212u">
+<link rel="stylesheet" href="/sticklab/assets/fonts/fonts.css?v=20261212v">
 <link rel="icon" href="/sticklab/assets/img/sl-mark.png">
-<link rel="stylesheet" href="/sticklab/assets/app.css?v=20261212u">
+<link rel="stylesheet" href="/sticklab/assets/app.css?v=20261212v">
 </head>
 <body id="top">
 
@@ -84,7 +84,7 @@
     <div class="wrap hero-grid">
       <div>
         <p class="kicker latin"><i></i>Sticker studio · Egypt</p>
-        <h1>ستيكرات وبوسترات<span class="out">على ذوقك</span></h1>
+        <h1>ستيكرات وبوسترات <span class="out">على ذوقك</span></h1>
         <p class="lede">باكدجات ستيكرات للابتوب والعربية وأي حاجة، وبوسترات ببرواز بمقاس ⁦20×30⁩ و⁦30×40⁩. الشحن حسب المنطقة، وبنكلمك لتأكيد الطلب.</p>
         <div class="cta">
           <a class="btn solid" href="/sticklab/#stickers">
@@ -110,6 +110,7 @@
         <button class="clear" type="button" id="qClear" hidden>امسح</button>
       </div>
       <p class="q-empty" id="qEmpty" hidden>مفيش حاجة بالاسم ده. جرّب اسم تاني أو اختار من القايمة.</p>
+      <div class="q-sug" id="qSug" hidden></div>
       <div class="switch" role="tablist" aria-label="أقسام المنتجات">
         <button type="button" role="tab" data-view="stickers" aria-selected="true">ستيكرات</button>
         <button type="button" role="tab" data-view="frames" aria-selected="false">فريمات</button>
@@ -119,7 +120,7 @@
       <header class="sec-h reveal">
         <span class="num latin">01 / Sticker collections</span>
         <h2>مجموعات ستيكرات</h2>
-        <p>14 مجموعة، وكل مجموعة ليها شيت ستيكرات كامل. اختار المجموعة وحجم الباكدج، والسعر للباكدج كامل. فوق 15 ستيكرة السعر بيتحسب للستيكرة.</p>
+        <p>14 مجموعة، وكل مجموعة ليها شيت ستيكرات كامل. اختار المجموعة وحجم الباكدج، والسعر للباكدج كامل. وفوق 15 ستيكرة، كل ستيكرة زيادة بـ 5 ج.م.</p>
         <p class="rand reveal"><b>جودة Premium:</b> طباعة نضيفة وحروف حادة، وطبقة حماية على كل ستيكرة من الماية والخدش والقطع. بتتشال وتسيب المكان نضيف من غير لزق أو أثر، ومتوسط مقاس الستيكرة 5×5 سم. اللي جوه الباكدج بيتختار من المجموعة.</p>
       </header>
       <div class="grid" id="gridStickers"></div>
@@ -174,28 +175,12 @@
           <figcaption>أوردر حقيقي: ستيكرات على اللابتوب وعلى شنطة هدية.</figcaption>
         </figure>
         <figure class="rev reveal">
-          <img loading="eager" src="/sticklab/assets/img/rev-5.jpg" alt="رسالة من عميل عن ستيك لاب">
-          <blockquote><p>شكرًا جدًا بجد، والاستيكرز بجد تحفة.</p></blockquote>
-        </figure>
-        <figure class="rev reveal">
-          <img loading="eager" src="/sticklab/assets/img/rev-4.jpg" alt="رسالة من عميل عن ستيك لاب">
-          <blockquote><p>الأوردر تحفة بجد، مكانش متوقع يبقى كده، وشكرًا على الجيفت.</p></blockquote>
-        </figure>
-        <figure class="rev reveal">
           <img loading="eager" src="/sticklab/assets/img/rev-2.jpg" alt="رسالة من عميل عن ستيك لاب">
           <blockquote><p>الخامة جميلة أوي والباكينج حلو، حقيقي حاجة حلوة وإن شاء الله مش آخر تعامل.</p></blockquote>
         </figure>
         <figure class="rev reveal">
-          <img loading="eager" src="/sticklab/assets/img/rev-6.jpg" alt="رسالة من عميل عن ستيك لاب">
-          <blockquote><p>تسلم إيديك، الحاجة تحفة.</p></blockquote>
-        </figure>
-        <figure class="rev reveal">
-          <img loading="eager" src="/sticklab/assets/img/rev-3.jpg" alt="رسالة من عميل عن ستيك لاب">
-          <blockquote><p>والله حاجة تحفة، تسلم إيدك بجد.</p></blockquote>
-        </figure>
-        <figure class="rev reveal">
-          <img loading="eager" src="/sticklab/assets/img/rev-7.jpg" alt="رسالة من عميل عن ستيك لاب">
-          <blockquote><p>ما شاء الله، الحاجة تحفة.</p></blockquote>
+          <img loading="eager" src="/sticklab/assets/img/rev-4.jpg" alt="رسالة من عميل عن ستيك لاب">
+          <blockquote><p>الأوردر تحفة بجد، مكانش متوقع يبقى كده، وشكرًا على الجيفت.</p></blockquote>
         </figure>
         <figure class="rev reveal">
           <img loading="eager" src="/sticklab/assets/img/rev-1.jpg" alt="رسالة من عميل عن ستيك لاب">
@@ -212,7 +197,7 @@
       <header class="sec-h reveal">
         <span class="num latin">03 / Shipping</span>
         <h2>الشحن</h2>
-        <p>الشحن بيتحسب حسب المنطقة. اختار منطقتك، والسعر هيتضاف على الأوردر في صفحة الطلب.</p>
+        <p>الشحن بيتحسب حسب المنطقة. اختار منطقتك، والسعر هيتضاف على الأوردر في نافذة الطلب.</p>
       </header>
       <div class="ship-grid" id="shipGrid"></div>
       <p class="ship-note reveal">الشحن مجاني على أي أوردر فوق 1400 ج.م. الأسعار للشحن لكل أوردر، ولو منطقتك مش واضحة في القائمة كلّمنا على 01125874154 وبنظبطها معاك.</p>
@@ -230,7 +215,7 @@
       <div class="steps">
         <div class="step reveal"><b>Step 01</b><h3>اختار المنتج</h3><p>حدد الباكدج أو مقاس البوستر والبرواز، والكمية.</p></div>
         <div class="step reveal"><b>Step 02</b><h3>اختار منطقتك</h3><p>سعر الشحن بيتحدد حسب المنطقة، وبيتحسب معاك في نفس الرسالة.</p></div>
-        <div class="step reveal"><b>Step 03</b><h3>ارفع صورة الفريم</h3><p>الفريمات كلها بتصميمك: بترفع صورتك في صفحة الطلب وبتوصلنا مع الأوردر.</p></div>
+        <div class="step reveal"><b>Step 03</b><h3>ارفع صورة الفريم</h3><p>الفريمات كلها بتصميمك: بترفع صورتك في نافذة الطلب وبتوصلنا مع الأوردر.</p></div>
         <div class="step reveal"><b>Step 04</b><h3>أكد الطلب</h3><p>بعد ما تبعت الطلب، بيوصلك رد مننا على رقمك لتأكيد الشحن.</p></div>
       </div>
       <p class="phone-line reveal">لأي سؤال: <a href="tel:+201125874154"><b dir="ltr">01125874154</b></a></p>
@@ -247,7 +232,7 @@
         <details><summary>الستيكرات بتتلزق على إيه؟</summary><p>على اللابتوب، الموبايل، الكيس، الدفتر، وأي سطح ناعم ونضيف. بتلزق لوحدها من غير مية، وبتتشال من غير ما تسيب أثر.</p></details>
         <details><summary>الشحن بياخد قد إيه؟</summary><p>القاهرة والجيزة من يوم لتلاتة أيام، وباقي المحافظات من تلاتة لخمسة أيام. بنكلمك على رقمك لتأكيد الميعاد قبل الشحن.</p></details>
         <details><summary>أقدر أستبدل أو أرجّع؟</summary><p>لو الأوردر وصلك ناقص أو فيه أي عيب، كلّمنا على 01125874154 خلال 3 أيام من الاستلام وبنستبدله. الستيكرات المستخدمة أو الملزوقة مش بترجع.</p></details>
-        <details><summary>الفريم بيوصل جاهز؟</summary><p>الفريم بيوصل مطبوع وراكب جاهز للتعليق. بترفع صورتك في صفحة الطلب، وبنتأكد من الصورة معاك على التليفون قبل الطباعة.</p></details>
+        <details><summary>الفريم بيوصل جاهز؟</summary><p>الفريم بيوصل مطبوع وراكب جاهز للتعليق. بترفع صورتك في نافذة الطلب، وبنتأكد من الصورة معاك على التليفون قبل الطباعة.</p></details>
         <details><summary>بدفع إزاي؟</summary><p>مفيش دفع أونلاين على الموقع. بتأكد الطلب على التليفون والدفع عند الاستلام.</p></details>
         <details><summary>ينفع أطلب كمية كبيرة؟</summary><p>أي كمية فوق 15 ستيكرة، كل ستيكرة زيادة بـ 5 ج.م. للكميات الكبيرة أو الطلبات الخاصة كلّمنا وبنظبطها معاك.</p></details>
       </div>
@@ -355,7 +340,8 @@
       <select id="regionSel">
         <option value="">اختار المنطقة</option>
       </select>
-      <p class="img-note" id="imgNote" hidden><b>في السلة فريم بتصميمك.</b> هترفع صورة الفريم في صفحة الطلب قبل ما تبعت.</p>
+      <p class="ship-prog" id="cartShipProg" hidden></p>
+      <p class="img-note" id="imgNote" hidden><b>في السلة فريم بتصميمك.</b> هترفع صورة الفريم في نافذة الطلب قبل ما تبعت.</p>
       <div class="row"><span>المنتجات</span><span id="cartSum">0 ج.م</span></div>
       <div class="row disc" id="cartDiscRow" hidden><span>خصم · <span id="cartDiscCode">STICK15</span></span><span id="cartDisc">0 ج.م</span></div>
       <div class="row"><span>الشحن</span><span id="cartShip">حسب المنطقة</span></div>
@@ -368,10 +354,10 @@
 </div>
 
 <script>window.SL_CAT={id:"pink"};</script>
-<script src="/sticklab/assets/app.js?v=20261212u"></script>
+<script src="/sticklab/assets/app.js?v=20261212v"></script>
 <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="صورة المنتج">
   <button class="vclose" type="button" aria-label="اقفل الصورة">×</button>
-  <div><img alt=""><p class="vcap"></p></div>
+  <div><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="صورة المنتج مكبرة"><p class="vcap"></p></div>
 </div>
 </body>
 </html>
