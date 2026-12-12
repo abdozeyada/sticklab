@@ -536,6 +536,7 @@
   .revs-wrap{position:relative}
   .revs{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;padding:2px 0 8px;scrollbar-width:none}
   .revs::-webkit-scrollbar{display:none}
+  .revs{align-items:flex-start}
   .revs>*{scroll-snap-align:start;scroll-snap-stop:always;flex:0 0 clamp(225px,72%,285px)}
   .revs .rev img{height:auto}
   .revs .rev-photo img{aspect-ratio:3/4;object-fit:cover}
