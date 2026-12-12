@@ -624,3 +624,6 @@
   body.single .pv-back,body.single .pv-desc{display:none !important}
 }
 }
+
+  /* زرار الواتساب في نافذة الطلب: بينوّر لما الإرسال يفشل */
+  .co-actions .btn.flash{background:rgba(217,161,91,.16);border-color:var(--accent);color:#fff}
