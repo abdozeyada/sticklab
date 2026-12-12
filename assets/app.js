@@ -471,6 +471,8 @@
   }
 
   if (SINGLE){
+    /* keep exactly one h1 on product pages */
+    (function(){ var hh=document.querySelector(".hero h1"); if(hh){ var d=document.createElement("div"); d.className=hh.className; d.innerHTML=hh.innerHTML; hh.replaceWith(d); } })();
     document.body.classList.add("single");
     var shopWrap = document.querySelector("#shop .wrap");
     if (shopWrap && !document.querySelector(".backlink")){
