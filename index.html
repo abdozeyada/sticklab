@@ -183,6 +183,11 @@
   .qty button:hover{background:rgba(255,255,255,.1);color:#fff}
   .qty .val{min-width:38px;text-align:center;font-size:13.5px;font-weight:600}
   .tot{margin-inline-start:auto;font-size:14px;font-weight:600}
+  .qty .qin{width:52px;height:30px;border:1px solid var(--line-2);background:rgba(255,255,255,.07);
+    color:#fff;font:inherit;font-size:13.5px;font-weight:600;text-align:center;
+    appearance:textfield;-moz-appearance:textfield}
+  .qty .qin::-webkit-outer-spin-button,.qty .qin::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .calc{margin:0;font-size:11.5px;color:#C2C2C2;line-height:1.55}
   .acts2{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:auto}
   .acts2 .btn{width:100%}
   .acts2 .add{border:1px solid var(--line-2);border-radius:10px;padding:11px 13px;font-size:12.5px;color:#DDD;transition:border-color .3s ease,background .3s ease}
@@ -354,6 +359,8 @@
     #gridStickers .qty button{width:26px;height:26px;font-size:14px}
     #gridStickers .qty .val{min-width:18px;font-size:12px}
     #gridStickers .tot{font-size:11.5px}
+    #gridStickers .qty .qin{width:42px;height:26px;font-size:12px}
+    #gridStickers .calc{font-size:9.5px;line-height:1.4}
     #gridStickers .acts2{grid-template-columns:1fr;gap:6px}
     #gridStickers .acts2 .btn,#gridStickers .acts2 .add{padding:9px 6px;font-size:11px;border-radius:8px}
   }
@@ -642,9 +649,15 @@
   function itemLabel(it){
     if (it.t === "sticker"){
       var c = ALL["sticker:" + it.id], s = sizeById[it.s];
-      return "ستيكرات " + c.en + " · " + s.ar;
+      return s.per ? ("ستيكرات " + c.en) : ("ستيكرات " + c.en + " · " + s.ar);
     }
     return ALL["poster:" + it.id].ar;
+  }
+  function itemQtyText(it){
+    if (it.t === "poster") return "الكمية " + it.q;
+    var s = sizeById[it.s];
+    if (s.per) return it.q + " ستيكرة × " + s.price + " " + CUR;
+    return it.q + " باكدج";
   }
   function itemPrice(it){
     if (it.t === "sticker") return sizeById[it.s].price * it.q;
@@ -652,9 +665,8 @@
   }
   function itemLine(it){
     var label = itemLabel(it);
-    var tail = (it.t === "sticker" && sizeById[it.s].per) ? " × " + it.q + " ستيكرة" : " × " + it.q;
     var kind = it.t === "poster" ? " (كاستم بتصميمك)" : "";
-    return "• " + label + kind + tail + " = " + itemPrice(it) + " " + CUR;
+    return "• " + label + kind + " · " + itemQtyText(it) + " = " + itemPrice(it) + " " + CUR;
   }
   function waLink(items, intro){
     var lines = [intro], sub = 0, poster = false;
@@ -688,16 +700,18 @@
         '<div class="sizes" role="group" aria-label="حجم الباكدج">' +
           SIZES.map(function(s){
             return '<button type="button" data-size="' + s.id + '" aria-pressed="false"><b>' + s.short +
-              '</b>' + s.price + (s.per ? ' /ستيكرة' : ' ج.م') + '</button>';
+              '</b>' + s.price + (s.per ? ' ج.م للستيكرة' : ' ج.م') + '</button>';
           }).join('') +
         '</div>' +
         '<p class="rand-card">الستيكرات عشوائية من المجموعة.</p>' +
         '<div class="qty">' +
           '<button type="button" data-d="-1" aria-label="قلل الكمية">−</button>' +
           '<span class="val" data-qty>1</span>' +
+          '<input class="qin" data-qin type="number" min="16" step="1" inputmode="numeric" aria-label="عدد الستيكرات" hidden>' +
           '<button type="button" data-d="1" aria-label="زود الكمية">+</button>' +
           '<span class="tot" data-tot></span>' +
         '</div>' +
+        '<p class="calc" data-calc></p>' +
         '<div class="acts2">' +
           '<button class="btn solid sm" type="button" data-buy>اطلب دلوقتي</button>' +
           '<button class="add" type="button" data-add>ضيف للسلة</button>' +
@@ -706,12 +720,24 @@
 
     var size = SIZES[0], q = size.min;
     var qtyEl = el.querySelector("[data-qty]");
+    var qin = el.querySelector("[data-qin]");
+    var calcEl = el.querySelector("[data-calc]");
     var totEl = el.querySelector("[data-tot]");
 
     function item(){ return {t:"sticker", id:c.id, s:size.id, q:q}; }
     function paint(){
-      qtyEl.textContent = q;
+      var per = !!size.per;
+      qtyEl.hidden = per;
+      qin.hidden = !per;
+      if (per) qin.value = q; else qtyEl.textContent = q;
       totEl.textContent = money(size.price * q);
+      if (per){
+        calcEl.textContent = q + " ستيكرة × " + size.price + " " + CUR + " = " + money(size.price * q);
+      } else if (q > 1){
+        calcEl.textContent = q + " باكدج × " + size.price + " " + CUR + " = " + money(size.price * q);
+      } else {
+        calcEl.textContent = "";
+      }
       el.querySelectorAll("[data-size]").forEach(function(b){
         b.setAttribute("aria-pressed", String(b.getAttribute("data-size") === size.id));
       });
@@ -719,9 +745,18 @@
     el.querySelectorAll("[data-size]").forEach(function(b){
       b.addEventListener("click", function(){
         size = sizeById[b.getAttribute("data-size")];
-        q = Math.max(q, size.min);
+        q = size.per ? 16 : 1;
         paint();
       });
+    });
+    qin.addEventListener("input", function(){
+      var v = parseInt(qin.value, 10);
+      if (!isNaN(v) && v >= size.min){ q = v; paint(); }
+    });
+    qin.addEventListener("change", function(){
+      var v = parseInt(qin.value, 10);
+      if (isNaN(v) || v < size.min) v = size.min;
+      q = v; paint();
     });
     el.querySelectorAll("[data-d]").forEach(function(b){
       b.addEventListener("click", function(){
@@ -855,8 +890,7 @@
     }
     linesEl.innerHTML = cart.map(function(it, i){
       var label = itemLabel(it);
-      var meta = it.t === "poster" ? "كاستم · الكمية " + it.q
-        : (sizeById[it.s].per ? it.q + " ستيكرة" : "الكمية " + it.q);
+      var meta = it.t === "poster" ? "كاستم · " + itemQtyText(it) : itemQtyText(it);
       return '<div class="line">' +
         '<div class="l"><b>' + label + '</b><span>' + meta + '</span>' +
           '<button class="x" type="button" data-rm="' + i + '">شيل</button></div>' +
@@ -945,7 +979,7 @@
   function summaryHTML(){
     var sub = subtotal(), fee = region ? region.fee : 0;
     var rows = cart.map(function(it){
-      return '<div class="r"><span>' + itemLabel(it) + ' × ' + it.q + '</span><b>' + money(itemPrice(it)) + '</b></div>';
+      return '<div class="r"><span>' + itemLabel(it) + ' · ' + itemQtyText(it) + '</span><b>' + money(itemPrice(it)) + '</b></div>';
     }).join("");
     rows += '<div class="r"><span>الشحن' + (region ? " · " + region.ar : "") + '</span><b>' + (region ? money(fee) : "حسب المنطقة") + '</b></div>';
     rows += '<div class="r tot"><span>الإجمالي</span><b>' + money(sub + fee) + '</b></div>';
@@ -1076,7 +1110,7 @@
       "الموبايل": o.phone,
       "المنطقة": o.region,
       "العنوان": o.address,
-      "المنتجات": o.items.map(function(i){ return i.item + " × " + i.qty; }).join(" | "),
+      "المنتجات": o.items.map(function(i){ return i.desc; }).join(" | "),
       "المنتجات (ج.م)": o.subtotal,
       "الشحن (ج.م)": o.shipping,
       "الإجمالي (ج.م)": o.total,
@@ -1102,7 +1136,7 @@
       note: document.getElementById("fNote").value.trim(),
       region: region ? region.ar : "",
       shipping: region ? region.fee : 0,
-      items: cart.map(function(it){ return { item: itemLabel(it), qty: it.q, price: itemPrice(it) }; }),
+      items: cart.map(function(it){ return { item: itemLabel(it), qty: it.q, desc: itemLabel(it) + " · " + itemQtyText(it), price: itemPrice(it) }; }),
       subtotal: subtotal(),
       total: subtotal() + (region ? region.fee : 0)
     };
@@ -1155,7 +1189,7 @@
         "الموبايل": o.phone,
         "المنطقة": o.region,
         "العنوان": o.address,
-        "المنتجات": o.items.map(function(i){ return i.item + " × " + i.qty; }).join(" | "),
+        "المنتجات": o.items.map(function(i){ return i.desc; }).join(" | "),
         "المنتجات (ج.م)": o.subtotal,
         "الشحن (ج.م)": o.shipping,
         "الإجمالي (ج.م)": o.total,
