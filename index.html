@@ -279,6 +279,22 @@
   .drawer-f .btn{width:100%}
 
 
+  /* ---------- view switch ---------- */
+  .switch{display:inline-flex;border:1px solid var(--line-2);margin-bottom:clamp(24px,4vw,38px)}
+  .switch button{
+    padding:12px 26px;font-size:13px;font-weight:600;color:#A8A8A8;
+    transition:background .3s ease,color .3s ease;
+  }
+  .switch button + button{border-inline-start:1px solid var(--line-2)}
+  .switch button[aria-selected="true"]{background:#fff;color:#0A0A0A}
+  .view{display:none}
+  .view.on{display:block}
+  .upload input[type=file]{
+    width:100%;background:#141414;border:1px dashed var(--line-2);color:#DADADA;
+    padding:14px 13px;font:inherit;font-size:12.5px;border-radius:2px;cursor:pointer;
+  }
+  .upload small{display:block;margin-top:6px;color:#7C7C7C;font-size:11px}
+
   /* ---------- checkout ---------- */
   .checkout{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:16px;
     background:rgba(5,5,5,.82);backdrop-filter:blur(5px);opacity:0;pointer-events:none;transition:opacity .35s ease}
@@ -322,6 +338,23 @@
     .reveal{opacity:1!important;transform:none!important}
     .marquee-track{animation:none!important}
     .card:hover,.btn:hover,.region:hover{transform:none!important}
+  }
+
+  @media (max-width:700px){
+    #gridStickers{grid-template-columns:repeat(2,1fr);gap:10px}
+    #gridStickers .body{padding:11px 10px 12px;gap:8px}
+    #gridStickers .name h3.serif{font-size:16px;line-height:1.22}
+    #gridStickers .name .ar{font-size:10px}
+    #gridStickers .sizes{grid-template-columns:repeat(2,1fr);gap:4px}
+    #gridStickers .sizes button{font-size:8.5px;padding:6px 1px;line-height:1.25}
+    #gridStickers .sizes button b{font-size:11px}
+    #gridStickers .rand-card{font-size:9px;line-height:1.45}
+    #gridStickers .qty{width:100%;justify-content:space-between}
+    #gridStickers .qty button{width:26px;height:26px;font-size:14px}
+    #gridStickers .qty .val{min-width:18px;font-size:12px}
+    #gridStickers .tot{font-size:11.5px}
+    #gridStickers .acts2{grid-template-columns:1fr;gap:6px}
+    #gridStickers .acts2 .btn,#gridStickers .acts2 .add{padding:9px 6px;font-size:11px;border-radius:8px}
   }
   @media (max-width:900px){
     .hero-grid{grid-template-columns:1fr}
@@ -380,7 +413,13 @@
 
   <div class="marquee" aria-hidden="true"><div class="marquee-track" id="mq"></div></div>
 
-  <section class="sec" id="stickers">
+  <section class="sec" id="shop">
+    <div class="wrap">
+      <div class="switch" role="tablist" aria-label="أقسام المنتجات">
+        <button type="button" role="tab" data-view="stickers" aria-selected="true">ستيكرات</button>
+        <button type="button" role="tab" data-view="frames" aria-selected="false">فريمات</button>
+      </div>
+      <div class="view on" id="stickers">
     <div class="wrap">
       <header class="sec-h reveal">
         <span class="num latin">01 / Sticker collections</span>
@@ -389,17 +428,16 @@
         <p class="rand reveal"><b>الستيكرات جوه الباكدج بتتجي عشوائي من المجموعة،</b> مش انت اللي بتختارها واحدة واحدة.</p>
       </header>
       <div class="grid" id="gridStickers"></div>
-    </div>
-  </section>
+      </div>
 
-  <section class="sec" id="posters">
-    <div class="wrap">
-      <header class="sec-h reveal">
-        <span class="num latin">02 / Custom framed posters</span>
-        <h2>بوسترات ببرواز بتصميمك</h2>
-        <p>كل بوستر بيتعمل بتصميمك أنت، وببرواز. اختار المقاس ⁦20×30⁩ أو ⁦30×40⁩، ابعت الأوردر على واتساب، وبعدها ابعت الصورة اللي عايزها على نفس الشات وإحنا ننفذها.</p>
-      </header>
-      <div class="grid" id="gridPosters"></div>
+      <div class="view" id="frames">
+        <header class="sec-h reveal">
+          <span class="num latin">02 / Design your frame</span>
+          <h2>فريمات بتصميمك</h2>
+          <p>اختار المقاس، وارفع صورتك وانت بتطلب، وإحنا بنطبعها ونركبها في الفريم. المقاسين 20×30 و30×40، والفرق بينهم واضح في الصور.</p>
+        </header>
+        <div class="grid" id="gridPosters"></div>
+      </div>
     </div>
   </section>
 
@@ -426,7 +464,7 @@
       <div class="steps">
         <div class="step reveal"><b>Step 01</b><h3>اختار المنتج</h3><p>حدد الباكدج أو مقاس البوستر والبرواز، والكمية.</p></div>
         <div class="step reveal"><b>Step 02</b><h3>اختار منطقتك</h3><p>سعر الشحن بيتحدد حسب المنطقة، وبيتحسب معاك في نفس الرسالة.</p></div>
-        <div class="step reveal"><b>Step 03</b><h3>الصورة للبوسترات</h3><p>البوسترات كلها بتصميمك: بنكلمك على رقمك ونستلم منك الصورة.</p></div>
+        <div class="step reveal"><b>Step 03</b><h3>ارفع صورة الفريم</h3><p>الفريمات كلها بتصميمك: بترفع صورتك في صفحة الطلب وبتوصلنا مع الأوردر.</p></div>
         <div class="step reveal"><b>Step 04</b><h3>أكد الطلب</h3><p>بعد ما تبعت الطلب، بيوصلك رد مننا على رقمك لتأكيد الشحن.</p></div>
       </div>
       <p class="phone-line reveal">لأي سؤال: <a href="tel:+201125874109"><b dir="ltr">01125874154</b></a></p>
@@ -458,6 +496,7 @@
 </footer>
 
 
+<iframe name="slSink" id="slSink" style="display:none" title="sink"></iframe>
 <div class="checkout" id="checkout" role="dialog" aria-modal="true" aria-label="إتمام الطلب" aria-hidden="true">
   <div class="checkout-in">
     <div id="coForm">
@@ -479,6 +518,12 @@
         <div class="f"><label for="fAddr">العنوان</label>
           <textarea id="fAddr" name="address" placeholder="المحافظة، المدينة، الشارع، رقم العمارة، أي علامة تسهل الوصول"></textarea>
           <span class="err">اكتب عنوان واضح (10 حروف على الأقل).</span></div>
+        <div class="f upload" id="fUploadWrap" hidden>
+          <label for="fFile">صورة الفريم (مطلوبة)</label>
+          <input id="fFile" name="attachment" type="file" accept="image/*">
+          <small>ارفع الصورة اللي عايز تطبعها، وبتوصلنا مع الأوردر نفسه.</small>
+          <span class="err">لازم ترفع صورة للفريم.</span>
+        </div>
         <div class="f"><label for="fNote">ملاحظة (اختياري)</label>
           <textarea id="fNote" name="note" placeholder="أي تفاصيل تحب تضيفها"></textarea></div>
         <div class="co-actions">
@@ -570,8 +615,10 @@
   ];
 
   var POSTERS = [
-    {id:"p2030f", ar:"بوستر %s ببرواز", en:"20 x 30 framed", dim:"20 × 30", price:250},
-    {id:"p3040f", ar:"بوستر %s ببرواز", en:"30 x 40 framed", dim:"30 × 40", price:350}
+    {id:"p2030f", ar:"فريم %s", en:"20 x 30 cm", price:250, min:1, custom:true,
+     img:"assets/img/frame-2030.jpg", alt:"فريم 20×30 ببوستر مكتوب عليه Design your frame"},
+    {id:"p3040f", ar:"فريم %s", en:"30 x 40 cm", price:350, min:1, custom:true,
+     img:"assets/img/frame-3040.jpg", alt:"فريم 30×40 ببوستر مكتوب عليه Design your frame"}
   ];
   POSTERS[0].ar = POSTERS[0].ar.replace("%s", "\u206620×30\u2069");
   POSTERS[1].ar = POSTERS[1].ar.replace("%s", "\u206630×40\u2069");
@@ -691,12 +738,11 @@
     var el = document.createElement("article");
     el.className = "card reveal";
     el.innerHTML =
-      '<div class="media"><div class="panel framed"><span class="dim">' + p.dim +
-        '</span><span class="sub">FRAMED</span></div><span class="tag">كاستم</span></div>' +
+      '<div class="media"><img src="' + p.img + '" alt="' + p.alt + '" loading="lazy"><span class="tag">بتصميمك</span></div>' +
       '<div class="body">' +
         '<div class="name"><h3>' + p.ar + '</h3><p class="en">' + p.en + '</p></div>' +
         '<div class="price">' + p.price + ' ' + CUR + '</div>' +
-        '<p class="note"><b>بتصميمك أنت.</b> بنكلمك ونستلم منك صورة البوستر.</p>' +
+        '<p class="note"><b>بتصميمك أنت.</b> بترفع صورتك في صفحة الطلب، وبتوصلنا مع الأوردر.</p>' +
         '<div class="qty">' +
           '<button type="button" data-d="-1" aria-label="قلل الكمية">−</button>' +
           '<span class="val" data-qty>1</span>' +
@@ -907,11 +953,27 @@
     if (!cart.length) return;
     coForm.hidden = false; coDone.hidden = true;
     coSum.innerHTML = summaryHTML();
+    document.getElementById("fUploadWrap").hidden = !hasFrame();
     fRegion.value = region ? region.id : "";
     checkout.classList.add("on"); checkout.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
     setTimeout(function(){ var f = document.getElementById("fName"); if (f) f.focus(); }, 140);
   }
+  /* ---------- view switch ---------- */
+  var switchBtns = document.querySelectorAll(".switch [data-view]");
+  switchBtns.forEach(function(b){
+    b.addEventListener("click", function(){
+      var v = b.getAttribute("data-view");
+      switchBtns.forEach(function(x){ x.setAttribute("aria-selected", String(x === b)); });
+      document.querySelectorAll(".view").forEach(function(view){
+        view.classList.toggle("on", view.id === v);
+      });
+      document.querySelectorAll(".view.on .reveal").forEach(function(el){ el.classList.add("in"); });
+    });
+  });
+
+  function hasFrame(){ return cart.some(function(it){ return it.t === "poster"; }); }
+
   function closeCheckout(){
     checkout.classList.remove("on"); checkout.setAttribute("aria-hidden", "true");
     document.body.style.overflow = "";
@@ -931,12 +993,49 @@
     var phoneOk = /^01[0125][0-9]{8}$/.test(digits); bad(phone, !phoneOk); if (!phoneOk) ok = false;
     var addrOk = addr.value.trim().length >= 10; bad(addr, !addrOk); if (!addrOk) ok = false;
     var regOk = !!reg.value; bad(reg, !regOk); if (!regOk) ok = false;
+    if (hasFrame()){
+      var f = document.getElementById("fFile");
+      var fileOk = !!(f && f.files && f.files.length);
+      bad(f, !fileOk); if (!fileOk) ok = false;
+    }
     return ok;
   }
   ["fName","fPhone","fAddr"].forEach(function(id){
     document.getElementById(id).addEventListener("input", function(){ bad(this, false); });
   });
   fRegion.addEventListener("change", function(){ bad(this, false); setRegion(this.value); coSum.innerHTML = summaryHTML(); });
+
+  function sendWithFile(o){
+    var form = document.createElement("form");
+    form.method = "POST";
+    form.action = DELIVERY.endpoint.replace("/ajax/", "/");
+    form.enctype = "multipart/form-data";
+    form.target = "slSink";
+    form.style.display = "none";
+    var fields = {
+      _subject: "طلب جديد " + o.ref + " · " + o.total + " ج.م",
+      _template: "table",
+      "رقم الطلب": o.ref,
+      "التاريخ": o.created,
+      "الاسم": o.name,
+      "الموبايل": o.phone,
+      "المنطقة": o.region,
+      "العنوان": o.address,
+      "المنتجات": o.items.map(function(i){ return i.item + " × " + i.qty; }).join(" | "),
+      "المنتجات (ج.م)": o.subtotal,
+      "الشحن (ج.م)": o.shipping,
+      "الإجمالي (ج.م)": o.total,
+      "ملاحظة": (o.note ? o.note + " · " : "") + "مع الأوردر صورة الفريم"
+    };
+    Object.keys(fields).forEach(function(k){
+      var i = document.createElement("input");
+      i.type = "hidden"; i.name = k; i.value = fields[k];
+      form.appendChild(i);
+    });
+    form.appendChild(document.getElementById("fFile"));
+    document.body.appendChild(form);
+    form.submit();
+  }
 
   function orderPayload(){
     return {
@@ -977,6 +1076,11 @@
       showDone(o);
       cart = []; repaintAll();
       document.body.style.overflow = "hidden";
+    }
+    if (hasFrame() && DELIVERY.mode === "email"){
+      sendWithFile(o);
+      setTimeout(done, 1400);
+      return;
     }
     if (DELIVERY.mode === "email" && DELIVERY.endpoint){
       var payload = {
