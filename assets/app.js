@@ -48,9 +48,28 @@
   POSTERS[0].ar = POSTERS[0].ar.replace("%s", "\u206620×30\u2069");
   POSTERS[1].ar = POSTERS[1].ar.replace("%s", "\u206630×40\u2069");
 
+  /* بوسترات بتصميمات جاهزة: 20×30 = 220 ج.م، 30×40 = 300 ج.م */
+  var READY_PRICE = {s20:220, s30:300};
+  var READY = [
+    {id:"pf-barca-1", cat:"football", ar:"برشلونة · خطوط النادي", en:"Barcelona Stripes", img:"assets/img/pf-barca-1.jpg", alt:"بوستر برشلونة بخطوط النادي وشعار FCB"},
+    {id:"pf-barca-2", cat:"football", ar:"برشلونة · التلاتي", en:"Barcelona MSN", img:"assets/img/pf-barca-2.jpg", alt:"بوستر برشلونة بصورة ميسي وسواريز ونيمار"},
+    {id:"pf-barca-3", cat:"football", ar:"برشلونة · BARCA", en:"Barca Type", img:"assets/img/pf-barca-3.jpg", alt:"بوستر برشلونة بخلفية الخطوط وكلمة BARCA"},
+    {id:"pf-rma-1", cat:"football", ar:"ريال مدريد · Heritage", en:"Real Madrid Heritage", img:"assets/img/pf-rma-1.jpg", alt:"بوستر ريال مدريد بتاريخ النادي بالصور"},
+    {id:"pf-rma-2", cat:"football", ar:"ريال مدريد · الشعار", en:"Real Madrid Crest", img:"assets/img/pf-rma-2.jpg", alt:"بوستر ريال مدريد بشعار النادي"},
+    {id:"pf-rma-3", cat:"football", ar:"ريال مدريد · الفريق", en:"Real Madrid Squad", img:"assets/img/pf-rma-3.jpg", alt:"بوستر ريال مدريد بصورة راموس ورونالدو"},
+    {id:"pf-car-red", cat:"cars", ar:"عربية سباق حمرا", en:"Red Racer", img:"assets/img/pf-car-red.jpg", alt:"بوستر عربية سباق حمرا على خلفية حمرا"},
+    {id:"pf-car-amg", cat:"cars", ar:"مرسيدس AMG GT", en:"Mercedes AMG GT", img:"assets/img/pf-car-amg.jpg", alt:"بوستر مرسيدس AMG GT بلاك سيريز"}
+  ];
+  var READY_CATS = [
+    {id:"football", ar:"كورة", en:"Football", note:"6 تصميمات · من 220 ج.م"},
+    {id:"cars", ar:"عربيات", en:"Cars", note:"تصميمين · من 220 ج.م"}
+  ];
+  POSTERS[1].ar = POSTERS[1].ar.replace("%s", "\u206630×40\u2069");
+
   var ALL = {};
   STICKERS.forEach(function(c){ ALL["sticker:" + c.id] = c; });
   POSTERS.forEach(function(p){ ALL["poster:" + p.id] = p; });
+  READY.forEach(function(r){ ALL["ready:" + r.id] = r; });
 
   var region = null;
   function money(n){ return n + " " + CUR; }
@@ -69,10 +88,13 @@
       var c = ALL["sticker:" + it.id], s = sizeById[it.s];
       return s.per ? ("ستيكرات " + c.en) : ("ستيكرات " + c.en + " · " + s.ar);
     }
+    if (it.t === "ready"){
+      return "بوستر " + ALL["ready:" + it.id].ar + " · " + (it.s === "s30" ? "30×40" : "20×30");
+    }
     return ALL["poster:" + it.id].ar;
   }
   function itemQtyText(it){
-    if (it.t === "poster") return "الكمية " + it.q;
+    if (it.t === "poster" || it.t === "ready") return "الكمية " + it.q;
     var s = sizeById[it.s];
     if (s.per) return it.q + " ستيكرة = " + sizeById.s15.price + " + " + (s.price * Math.max(0, it.q - 15));
     return it.q + " باكدج";
@@ -83,11 +105,12 @@
   }
   function itemPrice(it){
     if (it.t === "sticker") return sizeTotal(sizeById[it.s], it.q);
+    if (it.t === "ready") return READY_PRICE[it.s === "s30" ? "s30" : "s20"] * it.q;
     return ALL["poster:" + it.id].price * it.q;
   }
   function itemLine(it){
     var label = itemLabel(it);
-    var kind = it.t === "poster" ? " (كاستم بتصميمك)" : "";
+    var kind = it.t === "poster" ? " (كاستم بتصميمك)" : (it.t === "ready" ? " (تصميم جاهز)" : "");
     return "• " + label + kind + " · " + itemQtyText(it) + " = " + itemPrice(it) + " " + CUR;
   }
   function waLink(items, intro){
@@ -250,6 +273,67 @@
       var h = el.getAttribute("data-href");
       if (h){ location.href = h; return; }
       openViewer(p.img, p.ar);
+    });
+    paint();
+    return el;
+  }
+
+
+  /* ---------- ready poster card ---------- */
+  function readyCard(r, href){
+    var el = document.createElement("article");
+    el.className = "card reveal";
+    el.setAttribute("data-search", (r.ar + " " + r.en + " بوستر " + (r.cat === "football" ? "كورة" : "عربيات")).toLowerCase());
+    if (href) el.setAttribute("data-href", href);
+    el.innerHTML =
+      '<div class="media"><img src="' + imgSrc(r.img) + '" alt="' + r.alt + '" loading="lazy"><span class="tag">تصميم جاهز</span>' +
+        '<button class="zoom" type="button" aria-label="كبّر صورة البوستر">⤢</button></div>' +
+      '<div class="body">' +
+        '<div class="name"><h3 class="serif">' + r.en + '</h3><p class="ar">' + r.ar + '</p></div>' +
+        '<div class="sizes" role="group" aria-label="مقاس البوستر">' +
+          '<button type="button" data-rsize="s20" aria-pressed="true"><b>20×30</b>' + READY_PRICE.s20 + ' ج.م</button>' +
+          '<button type="button" data-rsize="s30" aria-pressed="false"><b>30×40</b>' + READY_PRICE.s30 + ' ج.م</button>' +
+        '</div>' +
+        '<p class="rand-card">بوستر مطبوع وراكب في برواز خشب، جاهز للتعليق.</p>' +
+        '<div class="qty">' +
+          '<button type="button" data-d="-1" aria-label="قلل الكمية">−</button>' +
+          '<span class="val" data-qty>1</span>' +
+          '<button type="button" data-d="1" aria-label="زود الكمية">+</button>' +
+          '<span class="tot" data-tot>' + money(READY_PRICE.s20) + '</span>' +
+        '</div>' +
+        '<div class="acts2">' +
+          '<button class="btn solid sm" type="button" data-buy>اطلب دلوقتي</button>' +
+          '<button class="add" type="button" data-add>ضيف للسلة</button>' +
+        '</div>' +
+      '</div>';
+
+    var size = "s20", q = 1;
+    var qtyEl = el.querySelector("[data-qty]");
+    var totEl = el.querySelector("[data-tot]");
+    function item(){ return {t:"ready", id:r.id, s:size, q:q}; }
+    function paint(){
+      qtyEl.textContent = q;
+      totEl.textContent = money(READY_PRICE[size] * q);
+      el.querySelectorAll("[data-rsize]").forEach(function(b){
+        b.setAttribute("aria-pressed", String(b.getAttribute("data-rsize") === size));
+      });
+    }
+    el.querySelectorAll("[data-rsize]").forEach(function(b){
+      b.addEventListener("click", function(){ size = b.getAttribute("data-rsize"); paint(); });
+    });
+    el.querySelectorAll("[data-d]").forEach(function(b){
+      b.addEventListener("click", function(){
+        q = Math.max(1, q + parseInt(b.getAttribute("data-d"), 10));
+        paint();
+      });
+    });
+    el.querySelector("[data-add]").addEventListener("click", function(){ addToCart(item()); });
+    el.querySelector("[data-buy]").addEventListener("click", function(){ addToCart(item()); openCheckout(); });
+    el.querySelector(".media").addEventListener("click", function(e){
+      if (e.target.closest(".zoom")){ openViewer(r.img, r.ar); return; }
+      var h = el.getAttribute("data-href");
+      if (h){ location.href = h; return; }
+      openViewer(r.img, r.ar);
     });
     paint();
     return el;
@@ -439,10 +523,11 @@
   var gs = document.getElementById("gridStickers"), gp = document.getElementById("gridPosters");
 
   var FRAME_DESC = "بصورتك أنت: طباعة ديجيتال بأعلى دقة على ورق Premium بيستحمل الخدش والاستخدام مع الوقت، وبرواز خشب نضيف بتشطيب بسيط وشيك. بترفع صورتك في صفحة الطلب، وبنطبعها ونركبها قبل ما توصلك.";
+  var READY_DESC = "بوسترات بتصميمات جاهزة: طباعة ديجيتال بأعلى دقة على ورق Premium، وبرواز خشب نضيف بتشطيب بسيط وشيك. المقاسين 20×30 بـ 220 ج.م و30×40 بـ 300 ج.م، والبوستر بيوصلك مطبوع وراكب وجاهز للتعليق.";
   var PREMIUM = "بجودة Premium: طباعة نضيفة وحروف حادة، وفوق كل ستيكرة طبقة بتحميها من الماية والخدش ومن إنها تتقطع. بتتشال وتسيب المكان نضيف من غير لزق أو أثر، على اللابتوب أو الموبايل. متوسط مقاس الستيكرة 5×5 سم، واللي جوه الباكدج بيتختار من المجموعة.";
   function premiumDesc(ar){ return "ستيكرات " + ar + " " + PREMIUM; }
   function setHeader(num, title, text){
-    var sec = document.querySelector(SINGLE && SINGLE.t === "poster" ? "#frames .sec-h" : "#stickers .sec-h");
+    var sec = document.querySelector(SINGLE && (SINGLE.t === "poster" || SINGLE.t === "ready") ? "#frames .sec-h" : "#stickers .sec-h");
     if (!sec) return;
     var n = sec.querySelector(".num"); if (n) n.textContent = num;
     var h = sec.querySelector("h2");
@@ -460,14 +545,18 @@
     var pool = [];
     if (SINGLE.t === "sticker"){
       STICKERS.forEach(function(c){ if (c.id !== SINGLE.id) pool.push({t:"sticker", o:c}); });
+    } else if (SINGLE.t === "ready"){
+      READY.forEach(function(r){ if (r.id !== SINGLE.id) pool.push({t:"ready", o:r}); });
+      POSTERS.forEach(function(p){ pool.push({t:"poster", o:p}); });
     } else {
       POSTERS.forEach(function(p){ if (p.id !== SINGLE.id) pool.push({t:"poster", o:p}); });
+      READY.forEach(function(r){ pool.push({t:"ready", o:r}); });
       STICKERS.forEach(function(c){ pool.push({t:"sticker", o:c}); });
     }
     var step = Math.max(1, Math.floor(pool.length / 4)), picks = [];
     for (var i = 0; i < pool.length && picks.length < 4; i += step) picks.push(pool[i]);
     picks.forEach(function(it){
-      var card = it.t === "sticker" ? stickerCard(it.o, productHref(it.o.id)) : posterCard(it.o, productHref(it.o.id));
+      var card = it.t === "sticker" ? stickerCard(it.o, productHref(it.o.id)) : (it.t === "ready" ? readyCard(it.o, productHref(it.o.id)) : posterCard(it.o, productHref(it.o.id)));
       host.appendChild(card);
     });
     sec.hidden = false;
@@ -485,7 +574,15 @@
       back.textContent = "→ كل المنتجات";
       shopWrap.insertBefore(back, shopWrap.firstChild);
     }
-    if (SINGLE.t === "sticker" && ALL["sticker:" + SINGLE.id]){
+    if (SINGLE.t === "ready" && ALL["ready:" + SINGLE.id]){
+      var rr = ALL["ready:" + SINGLE.id];
+      gp.appendChild(readyCard(rr));
+      document.querySelectorAll(".view").forEach(function(v){ v.classList.toggle("on", v.id === "frames"); });
+      var stx = document.getElementById("stickers"); if (stx) stx.hidden = true;
+      var rs = document.getElementById("readySec"); if (rs) rs.hidden = true;
+      var cats = document.getElementById("catLinks"); if (cats) cats.hidden = true;
+      setHeader("READY POSTER", rr.en, READY_DESC);
+    } else if (SINGLE.t === "sticker" && ALL["sticker:" + SINGLE.id]){
       var sc = ALL["sticker:" + SINGLE.id];
       gs.appendChild(stickerCard(sc));
       var fr = document.getElementById("frames"); if (fr) fr.hidden = true;
@@ -545,9 +642,40 @@
       paint();
     })();
     renderRelated();
+  } else if (window.SL_CAT){
+    var CAT = READY_CATS.filter(function(c){ return c.id === window.SL_CAT.id; })[0] || READY_CATS[0];
+    document.body.classList.add("single", "cat");
+    document.querySelectorAll(".view").forEach(function(v){ v.classList.toggle("on", v.id === "frames"); });
+    var sv = document.getElementById("stickers"); if (sv) sv.hidden = true;
+    var rsec = document.getElementById("readySec"); if (rsec) rsec.hidden = true;
+    var sh = document.querySelector("#frames .sec-h");
+    if (sh){
+      var num = sh.querySelector(".num"); if (num) num.textContent = "READY POSTERS";
+      var h2 = sh.querySelector("h2");
+      if (h2){ var hh = document.createElement("h1"); hh.className = h2.className; hh.textContent = "بوسترات " + CAT.ar; h2.replaceWith(hh); }
+      var pp = sh.querySelector("p"); if (pp) pp.textContent = READY_DESC;
+    }
+    var wrap = document.querySelector("#frames .wrap") || document.querySelector("#frames");
+    if (wrap && !document.querySelector(".backlink")){
+      var bl = document.createElement("a");
+      bl.className = "backlink"; bl.href = "/sticklab/"; bl.textContent = "→ كل المنتجات";
+      wrap.insertBefore(bl, wrap.firstChild);
+    }
+    READY.filter(function(r){ return r.cat === CAT.id; }).forEach(function(r){ gp.appendChild(readyCard(r, productHref(r.id))); });
   } else {
     STICKERS.forEach(function(c){ gs.appendChild(stickerCard(c, productHref(c.id))); });
     POSTERS.forEach(function(p){ gp.appendChild(posterCard(p, productHref(p.id))); });
+    var gr = document.getElementById("gridReady");
+    if (gr) READY.forEach(function(r){ gr.appendChild(readyCard(r, productHref(r.id))); });
+    var cl = document.getElementById("catLinks");
+    if (cl){
+      READY_CATS.forEach(function(c){
+        var a = document.createElement("a");
+        a.className = "cat-link"; a.href = "/sticklab/pc/" + c.id + "/";
+        a.innerHTML = '<b>' + c.ar + '</b><span>' + c.note + '</span>';
+        cl.appendChild(a);
+      });
+    }
   }
 
   /* ---------- search ---------- */
