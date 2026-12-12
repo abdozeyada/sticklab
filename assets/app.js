@@ -128,7 +128,7 @@
               '</b>' + s.price + (s.per ? ' ج.م للزيادة' : ' ج.م') + '</button>';
           }).join('') +
         '</div>' +
-        '<p class="rand-card">الستيكرات عشوائية من المجموعة.</p>' +
+        '<p class="rand-card">متوسط مقاس الستيكرة 5×5 سم.</p>' +
         '<div class="qty">' +
           '<button type="button" data-d="-1" aria-label="قلل الكمية">−</button>' +
           '<span class="val" data-qty>1</span>' +
@@ -216,7 +216,7 @@
       '<div class="body">' +
         '<div class="name"><h3>' + p.ar + '</h3><p class="en">' + p.en + '</p></div>' +
         '<div class="price">' + p.price + ' ' + CUR + '</div>' +
-        '<p class="note"><b>بتصميمك أنت.</b> بترفع صورتك في صفحة الطلب، وبتوصلنا مع الأوردر.</p>' +
+        '<p class="note"><b>بتصميمك أنت.</b> طباعة ديجيتال بأعلى دقة على ورق Premium بيستحمل الخدش، وبرواز خشب نضيف بتشطيب بسيط. بترفع صورتك في صفحة الطلب.</p>' +
         '<div class="qty">' +
           '<button type="button" data-d="-1" aria-label="قلل الكمية">−</button>' +
           '<span class="val" data-qty>1</span>' +
@@ -438,6 +438,9 @@
   /* ---------- render ---------- */
   var gs = document.getElementById("gridStickers"), gp = document.getElementById("gridPosters");
 
+  var FRAME_DESC = "بصورتك أنت: طباعة ديجيتال بأعلى دقة على ورق Premium بيستحمل الخدش والاستخدام مع الوقت، وبرواز خشب نضيف بتشطيب بسيط وشيك. بترفع صورتك في صفحة الطلب، وبنطبعها ونركبها قبل ما توصلك.";
+  var PREMIUM = "بجودة Premium: طباعة نضيفة وحروف حادة، وفوق كل ستيكرة طبقة بتحميها من الماية والخدش ومن إنها تتقطع. بتتشال وتسيب المكان نضيف من غير لزق أو أثر، على اللابتوب أو الموبايل. متوسط مقاس الستيكرة 5×5 سم، واللي جوه الباكدج بيتختار من المجموعة.";
+  function premiumDesc(ar){ return "ستيكرات " + ar + " " + PREMIUM; }
   function setHeader(num, title, text){
     var sec = document.querySelector(SINGLE && SINGLE.t === "poster" ? "#frames .sec-h" : "#stickers .sec-h");
     if (!sec) return;
@@ -486,13 +489,13 @@
       var sc = ALL["sticker:" + SINGLE.id];
       gs.appendChild(stickerCard(sc));
       var fr = document.getElementById("frames"); if (fr) fr.hidden = true;
-      setHeader("STICKER COLLECTION", sc.en, "ستيكرات " + sc.ar + " · اختار حجم الباكدج والسعر بيتحسب على طول.");
+      setHeader("STICKER COLLECTION", sc.en, premiumDesc(sc.ar) + " اختار حجم الباكدج والسعر بيتحسب على طول.");
     } else if (SINGLE.t === "poster" && ALL["poster:" + SINGLE.id]){
       var sp = ALL["poster:" + SINGLE.id];
       gp.appendChild(posterCard(sp));
       document.querySelectorAll(".view").forEach(function(v){ v.classList.toggle("on", v.id === "frames"); });
       var st = document.getElementById("stickers"); if (st) st.hidden = true;
-      setHeader("FRAME", sp.ar, "فريم بصورتك أنت · " + sp.en + " · بترفع الصورة في صفحة الطلب وبتوصلنا مع الأوردر.");
+      setHeader("FRAME", sp.ar, FRAME_DESC);
     }
     /* sticky order bar: mirrors the card's total, appears once the card buttons scroll away */
     (function(){
