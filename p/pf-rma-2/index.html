@@ -38,9 +38,9 @@
 }
 </script>
 
-<link rel="stylesheet" href="/sticklab/assets/fonts/fonts.css?v=20261212i">
+<link rel="stylesheet" href="/sticklab/assets/fonts/fonts.css?v=20261212l">
 <link rel="icon" href="/sticklab/assets/img/sl-mark.png">
-<link rel="stylesheet" href="/sticklab/assets/app.css?v=20261212i">
+<link rel="stylesheet" href="/sticklab/assets/app.css?v=20261212l">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -184,17 +184,42 @@
         <h2>كلام العملاء</h2>
         <p>رسايل وصلتنا من ناس طلبوا فعلاً من ستيك لاب.</p>
       </header>
-      <div class="rev-grid">
+      <div class="revs-wrap">
+        <div class="revs" id="revs">
         <figure class="rev-photo reveal">
           <img src="/sticklab/assets/img/real-laptop.jpg" alt="ستيكرات ستيك لاب على لابتوب وشنطة هدية" loading="lazy">
           <figcaption>أوردر حقيقي: ستيكرات على اللابتوب وعلى شنطة هدية.</figcaption>
         </figure>
-        <blockquote class="rev reveal"><p>شكرًا جدًا بجد، والاستيكرز بجد تحفة.</p></blockquote>
-        <blockquote class="rev reveal"><p>الأوردر تحفة بجد، مكانش متوقع يبقى كده، وشكرًا على الجيفت.</p></blockquote>
-        <blockquote class="rev reveal"><p>الخامة جميلة أوي والباكينج حلو، حقيقي حاجة حلوة وإن شاء الله مش آخر تعامل.</p></blockquote>
-        <blockquote class="rev reveal"><p>تسلم إيديك، الحاجة تحفة.</p></blockquote>
-        <blockquote class="rev reveal"><p>والله حاجة تحفة، تسلم إيدك بجد.</p></blockquote>
-        <blockquote class="rev reveal"><p>كتير حلوين ومبسوطة فيهم، ومتأكدة إنهم هيعجبوا اللي هاخدهم له.</p></blockquote>
+        <figure class="rev reveal">
+          <img loading="eager" src="/sticklab/assets/img/rev-5.jpg" alt="رسالة من عميل عن ستيك لاب">
+          <blockquote><p>شكرًا جدًا بجد، والاستيكرز بجد تحفة.</p></blockquote>
+        </figure>
+        <figure class="rev reveal">
+          <img loading="eager" src="/sticklab/assets/img/rev-4.jpg" alt="رسالة من عميل عن ستيك لاب">
+          <blockquote><p>الأوردر تحفة بجد، مكانش متوقع يبقى كده، وشكرًا على الجيفت.</p></blockquote>
+        </figure>
+        <figure class="rev reveal">
+          <img loading="eager" src="/sticklab/assets/img/rev-2.jpg" alt="رسالة من عميل عن ستيك لاب">
+          <blockquote><p>الخامة جميلة أوي والباكينج حلو، حقيقي حاجة حلوة وإن شاء الله مش آخر تعامل.</p></blockquote>
+        </figure>
+        <figure class="rev reveal">
+          <img loading="eager" src="/sticklab/assets/img/rev-6.jpg" alt="رسالة من عميل عن ستيك لاب">
+          <blockquote><p>تسلم إيديك، الحاجة تحفة.</p></blockquote>
+        </figure>
+        <figure class="rev reveal">
+          <img loading="eager" src="/sticklab/assets/img/rev-3.jpg" alt="رسالة من عميل عن ستيك لاب">
+          <blockquote><p>والله حاجة تحفة، تسلم إيدك بجد.</p></blockquote>
+        </figure>
+        <figure class="rev reveal">
+          <img loading="eager" src="/sticklab/assets/img/rev-7.jpg" alt="رسالة من عميل عن ستيك لاب">
+          <blockquote><p>ما شاء الله، الحاجة تحفة.</p></blockquote>
+        </figure>
+        <figure class="rev reveal">
+          <img loading="eager" src="/sticklab/assets/img/rev-1.jpg" alt="رسالة من عميل عن ستيك لاب">
+          <blockquote><p>كتير حلوين ومبسوطة فيهم، ومتأكدة إنهم هيعجبوا اللي هاخدهم له.</p></blockquote>
+        </figure>
+        </div>
+        <div class="revs-dots" id="revsDots"></div>
       </div>
     </div>
   </section>
@@ -349,6 +374,7 @@
       </select>
       <p class="img-note" id="imgNote" hidden><b>في السلة فريم بتصميمك.</b> هترفع صورة الفريم في صفحة الطلب قبل ما تبعت.</p>
       <div class="row"><span>المنتجات</span><span id="cartSum">0 ج.م</span></div>
+      <div class="row disc" id="cartDiscRow" hidden><span>خصم · <span id="cartDiscCode">STICK15</span></span><span id="cartDisc">0 ج.م</span></div>
       <div class="row"><span>الشحن</span><span id="cartShip">حسب المنطقة</span></div>
       <div class="row total"><span>الإجمالي</span><b id="cartGrand">0 ج.م</b></div>
       <button class="btn solid" type="button" id="startCheckout">كمّل الطلب</button>
@@ -359,7 +385,7 @@
 </div>
 
 <script>window.SL_SINGLE={t:"ready",id:"pf-rma-2"};</script>
-<script src="/sticklab/assets/app.js?v=20261212i"></script>
+<script src="/sticklab/assets/app.js?v=20261212l"></script>
 <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="صورة المنتج">
   <button class="vclose" type="button" aria-label="اقفل الصورة">×</button>
   <div><img alt=""><p class="vcap"></p></div>
