@@ -230,10 +230,10 @@
     el.querySelector("[data-add]").addEventListener("click", function(){ addToCart(item()); });
     el.querySelector("[data-buy]").addEventListener("click", function(){ addToCart(item()); openCheckout(); });
     el.querySelector(".media").addEventListener("click", function(e){
-      if (e.target.closest(".zoom")){ openViewer(c.img, "ستيكرات " + c.ar); return; }
+      if (e.target.closest(".zoom")){ openViewer(imgSrc(c.img), "ستيكرات " + c.ar); return; }
       var h = el.getAttribute("data-href");
       if (h){ location.href = h; return; }
-      openViewer(c.img, "ستيكرات " + c.ar);
+      openViewer(imgSrc(c.img), "ستيكرات " + c.ar);
     });
     paint();
     return el;
