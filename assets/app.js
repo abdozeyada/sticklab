@@ -1444,8 +1444,7 @@
     }
     function notYet(){
       queueFail(o.ref);
-      relay("لسه ماجاش عندنا. جرّب تاني بعد شوية، أو كلّمنا على 01125874154 لو مستعجل.");
-      if (coWa) coWa.classList.add("flash");
+      /* الفشل بيفضل في الطابور وبينعاد لوحده من غير ما نضايق العميل برسالة. */
     }
     function startRelay(withPhotos){
       var tg = postTelegram(o);
