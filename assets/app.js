@@ -1345,6 +1345,7 @@
       region: region ? region.ar : "",
       shipping: shipFee(),
       freeShipping: freeShip(),
+      photos: frameFiles.map(function(inp){ return inp.files && inp.files[0] ? inp.files[0].name : ""; }).filter(Boolean),
       colors: cart.filter(function(it){ return it.t === "ready" || it.t === "poster"; })
         .map(function(it){ return itemLabel(it); }).join(" | "),
       items: cart.map(function(it){ return { item: itemLabel(it), qty: it.q, desc: itemLabel(it) + " · " + itemQtyText(it), price: itemPrice(it), url: itemUrl(it), color: (it.t === "ready" || it.t === "poster") ? (it.c === "white" ? "أبيض" : "أسود") : "" }; }),
@@ -1441,6 +1442,8 @@
       "العنوان": o.address,
       "المنتجات": o.items.map(function(i){ return i.desc; }).join(" | "),
       "لون الفريم": o.colors || "أسود",
+      "عدد الصور": (o.photos || []).length,
+      "أسماء الصور": (o.photos || []).join(" | ") || "-",
       "المنتجات (ج.م)": o.subtotal,
       "الشحن (ج.م)": o.shipping,
       "كود الخصم": o.coupon || "-",
@@ -1480,9 +1483,9 @@
     if (!cart.length){ closeCheckout(); return; }
     if (!validate()) return;
     orderErr("");
-    var o = orderPayload();
     var frames = hasFrame();
     var frameFiles = frames ? frameInputs() : [];
+    var o = orderPayload();
     queueAdd(o);
     var waHref = waAsk("استفسار عن أوردر " + o.ref);
     /* التأكيد بيظهر على طول. الإرسال بيتم في الخلفية والعميل مش مستني حاجة. */
@@ -1501,17 +1504,19 @@
       /* الفشل بيفضل في الطابور وبينعاد لوحده من غير ما نضايق العميل برسالة. */
     }
     function startRelay(withPhotos){
+      /* الصور بتروح لوحدها، مش مربوطة بنجاح رسالة الطلب: لو الإيميل اتأخر أو فشل
+         الصور لسه بتتحاول، والعميل مش مستني حاجة. */
+      if (withPhotos){
+        try { sendWithFile(o, frameFiles); } catch (e) {}
+      }
       var tg = postTelegram(o);
       if (DELIVERY.mode === "email" && DELIVERY.endpoint){
-        postOrder(o).then(function(){ if (withPhotos) sendWithFile(o, frameFiles); sent(); })
+        postOrder(o).then(function(){ sent(); })
           .catch(function(){
-            tg.then(function(ok){
-              if (ok){ if (withPhotos) sendWithFile(o, frameFiles); sent(); }
-              else notYet();
-            });
+            tg.then(function(ok){ if (ok) sent(); else notYet(); });
           });
       } else {
-        tg.then(function(ok){ if (ok) sent(); else sent(); });
+        tg.then(function(){ sent(); });
       }
     }
     if (frames){
