@@ -7,6 +7,9 @@
      الصيغة دولية: كود مصر 20 وبعدها الرقم بدون الصفر اللي في الأول. */
   var WA_NUMBER = "201125874154";
   var STORE_URL = "https://abdozeyada.github.io/sticklab";
+  /* لينك الـ Apps Script بعد النشر (Web app /exec). فاضي = التيليجرام مقفول.
+     التوكن مش هنا، هو محفوظ في Script Properties على السيرفر. */
+  var TELEGRAM_URL = "";
   var CUR = "ج.م";
 
   var REGIONS = [
@@ -1291,7 +1294,7 @@
       region: region ? region.ar : "",
       shipping: shipFee(),
       freeShipping: freeShip(),
-      items: cart.map(function(it){ return { item: itemLabel(it), qty: it.q, desc: itemLabel(it) + " · " + itemQtyText(it), price: itemPrice(it) }; }),
+      items: cart.map(function(it){ return { item: itemLabel(it), qty: it.q, desc: itemLabel(it) + " · " + itemQtyText(it), price: itemPrice(it), url: itemUrl(it) }; }),
       coupon: couponCode,
       discount: discount(),
       subtotal: subtotal(),
@@ -1326,6 +1329,53 @@
     if (msg){ coErr.textContent = msg; coErr.hidden = false; }
     else { coErr.textContent = ""; coErr.hidden = true; }
   }
+  /* ---------- طابور الأوردرات: كل محاولة بتتسجل، والفاشلة بتتعاد لوحدها ---------- */
+  var QUEUE_KEY = "sticklab.orders.v1";
+  function queueRead(){
+    try { var a = JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]"); return Array.isArray(a) ? a : []; }
+    catch (e) { return []; }
+  }
+  function queueWrite(a){ try { localStorage.setItem(QUEUE_KEY, JSON.stringify(a.slice(-25))); } catch (e) {} }
+  function queueAdd(o){
+    var a = queueRead().filter(function(x){ return !x.o || x.o.ref !== o.ref; });
+    a.push({o: o, ts: Date.now(), tries: 0});
+    queueWrite(a);
+  }
+  function queueDrop(ref){ queueWrite(queueRead().filter(function(x){ return x.o && x.o.ref !== ref; })); }
+  function queueFail(ref){
+    var a = queueRead();
+    a.forEach(function(x){ if (x.o && x.o.ref === ref){ x.tries = (x.tries || 0) + 1; x.last = Date.now(); } });
+    queueWrite(a);
+  }
+  function retryQueue(){
+    if (typeof navigator !== "undefined" && navigator.onLine === false) return;
+    queueRead().forEach(function(x){
+      if (!x.o || !x.o.ref) return;
+      if ((x.tries || 0) >= 8) return;
+      if (Date.now() - (x.ts || 0) < 15000) return;
+      postOrder(x.o).then(function(){ queueDrop(x.o.ref); }).catch(function(){ queueFail(x.o.ref); });
+    });
+  }
+  function postTelegram(o){
+    if (!TELEGRAM_URL) return Promise.resolve(false);
+    var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    return new Promise(function(resolve){
+      var settled = false, timer = setTimeout(function(){
+        if (settled) return; settled = true;
+        try { if (ctrl) ctrl.abort(); } catch (e) {}
+        resolve(false);
+      }, 15000);
+      function fin(v){ if (settled) return; settled = true; clearTimeout(timer); resolve(v); }
+      fetch(TELEGRAM_URL, {
+        method: "POST",
+        headers: {"Content-Type": "text/plain;charset=utf-8"},
+        body: JSON.stringify(o),
+        signal: ctrl ? ctrl.signal : undefined
+      }).then(function(r){ return r.text(); })
+        .then(function(t){ var j = null; try { j = JSON.parse(t); } catch (e) {} fin(!!(j && j.ok)); })
+        .catch(function(){ fin(false); });
+    });
+  }
   function postOrder(o){
     var payload = {
       _subject: "طلب جديد " + o.ref + " · " + o.total + " ج.م",
@@ -1345,22 +1395,21 @@
       "ملاحظة": (o.note || "-") + (o.freeShipping ? " · شحن مجاني" : "") +
         (hasFrame() ? " · الصور بتوصل في إيميل منفصل بنفس رقم الطلب" : "")
     };
-    var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    /* من غير قطع للطلب: لو الشبكة بطيئة بنستنى لحد 90 ثانية.
+       الطلب بيفضل ماشي في الخلفية، ولو رجع بعد كده بنعتبره اتسجل. */
     return new Promise(function(resolve, reject){
       var settled = false;
       var timer = setTimeout(function(){
         if (settled) return;
         settled = true;
-        try { if (ctrl) ctrl.abort(); } catch (e) {}
         reject(new Error("timeout"));
-      }, 30000);
+      }, 90000);
       function ok(v){ if (settled) return; settled = true; clearTimeout(timer); resolve(v); }
       function no(e){ if (settled) return; settled = true; clearTimeout(timer); reject(e); }
       fetch(DELIVERY.endpoint, {
         method: "POST",
         headers: {"Content-Type": "application/json", "Accept": "application/json"},
-        body: JSON.stringify(payload),
-        signal: ctrl ? ctrl.signal : undefined
+        body: JSON.stringify(payload)
       }).then(function(r){
         return r.text().then(function(t){
           var j = null;
@@ -1380,6 +1429,7 @@
     var o = orderPayload();
     var frames = hasFrame();
     var frameFiles = frames ? frameInputs() : [];
+    queueAdd(o);
     var waHref = waAsk("استفسار عن أوردر " + o.ref);
     /* التأكيد بيظهر على طول. الإرسال بيتم في الخلفية والعميل مش مستني حاجة. */
     showDone(o);
@@ -1389,16 +1439,27 @@
     document.body.style.overflow = "hidden";
     cart = []; repaintAll();
     function sent(){
+      queueDrop(o.ref);
       relay(frames ? "الطلب اتسجل ✓ · صور الفريمات اتبعتت معاه" : "الطلب اتسجل ✓");
     }
     function notYet(){
+      queueFail(o.ref);
       relay("لسه ماجاش عندنا. جرّب تاني بعد شوية، أو كلّمنا على 01125874154 لو مستعجل.");
       if (coWa) coWa.classList.add("flash");
     }
     function startRelay(withPhotos){
+      var tg = postTelegram(o);
       if (DELIVERY.mode === "email" && DELIVERY.endpoint){
-        postOrder(o).then(function(){ if (withPhotos) sendWithFile(o, frameFiles); sent(); }).catch(notYet);
-      } else { sent(); }
+        postOrder(o).then(function(){ if (withPhotos) sendWithFile(o, frameFiles); sent(); })
+          .catch(function(){
+            tg.then(function(ok){
+              if (ok){ if (withPhotos) sendWithFile(o, frameFiles); sent(); }
+              else notYet();
+            });
+          });
+      } else {
+        tg.then(function(ok){ if (ok) sent(); else sent(); });
+      }
     }
     if (frames){
       prepareFrameFiles(function(sizeOk){
@@ -1410,6 +1471,7 @@
     } else startRelay(false);
   });
 
+  retryQueue();
   var top = document.getElementById("topbar");
   function onScroll(){ top.classList.toggle("stuck", window.scrollY > 24); }
   window.addEventListener("scroll", onScroll, {passive:true});
