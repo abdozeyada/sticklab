@@ -350,7 +350,7 @@
   /* ---------- ready poster card ---------- */
   function readyCard(r, href){
     var el = document.createElement("article");
-    el.className = "card reveal";
+    el.className = "card reveal ready";
     el.setAttribute("data-search", (r.ar + " " + r.en + " بوستر " + ({football:"كورة", cars:"عربيات", mood:"فني موود", movies:"افلام مسلسلات فيلم", pink:"بينك بمبي وردي"}[(r.cat)] || "")).toLowerCase());
     if (href) el.setAttribute("data-href", href);
     el.innerHTML =
