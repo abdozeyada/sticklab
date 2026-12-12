@@ -1087,7 +1087,7 @@
       list.innerHTML = slots.map(function(name, i){
         var id = "fFile" + i;
         return '<div class="f upload"><label for="' + id + '">' + name + '</label>' +
-          '<input id="' + id + '" name="attachment" type="file" accept="image/*">' +
+          '<input id="' + id + '" name="attachment' + (i + 1) + '" type="file" accept="image/*">' +
           '<span class="err">لازم ترفع صورة الفريم ده.</span></div>';
       }).join("");
       wrap.classList.remove("bad");
