@@ -52,14 +52,26 @@
   /* بوسترات بتصميمات جاهزة: 20×30 = 220 ج.م، 30×40 = 300 ج.م */
   var READY_PRICE = {s20:220, s30:300};
   var READY = [
-    {id:"pf-barca-1", cat:"football", ar:"برشلونة · خطوط النادي", en:"Barcelona Stripes", img:"assets/img/pf-barca-1.jpg", alt:"بوستر برشلونة بخطوط النادي وشعار FCB"},
-    {id:"pf-barca-2", cat:"football", ar:"برشلونة · التلاتي", en:"Barcelona MSN", img:"assets/img/pf-barca-2.jpg", alt:"بوستر برشلونة بصورة ميسي وسواريز ونيمار"},
+    {id:"pf-barca-1", cat:"football", ar:"برشلونة · الشعار والخطوط", en:"Barcelona Crest", img:"assets/img/pf-barca-1.jpg", alt:"بوستر برشلونة بالشعار والخطوط على خلفية سودا"},
+    {id:"pf-barca-2", cat:"football", ar:"برشلونة · التلاتي", en:"Barcelona MSN", img:"assets/img/pf-barca-2.jpg", alt:"بوستر برشلونة بميسي وسواريز ونيمار"},
     {id:"pf-barca-3", cat:"football", ar:"برشلونة · BARCA", en:"Barca Type", img:"assets/img/pf-barca-3.jpg", alt:"بوستر برشلونة بخلفية الخطوط وكلمة BARCA"},
-    {id:"pf-rma-1", cat:"football", ar:"ريال مدريد · Heritage", en:"Real Madrid Heritage", img:"assets/img/pf-rma-1.jpg", alt:"بوستر ريال مدريد بتاريخ النادي بالصور"},
-    {id:"pf-rma-2", cat:"football", ar:"ريال مدريد · الشعار", en:"Real Madrid Crest", img:"assets/img/pf-rma-2.jpg", alt:"بوستر ريال مدريد بشعار النادي"},
-    {id:"pf-rma-3", cat:"football", ar:"ريال مدريد · الفريق", en:"Real Madrid Squad", img:"assets/img/pf-rma-3.jpg", alt:"بوستر ريال مدريد بصورة راموس ورونالدو"},
-    {id:"pf-car-red", cat:"cars", ar:"عربية سباق حمرا", en:"Red Racer", img:"assets/img/pf-car-red.jpg", alt:"بوستر عربية سباق حمرا على خلفية حمرا"},
-    {id:"pf-car-amg", cat:"cars", ar:"مرسيدس AMG GT", en:"Mercedes AMG GT", img:"assets/img/pf-car-amg.jpg", alt:"بوستر مرسيدس AMG GT بلاك سيريز"}
+    {id:"pf-messi", cat:"football", ar:"ميسي · برشلونة", en:"Messi · Barcelona", img:"assets/img/pf-messi.jpg", alt:"بوستر ميسي بقميص برشلونة وكلمة Messi."},
+    {id:"pf-rma-1", cat:"football", ar:"ريال مدريد · Heritage", en:"Real Madrid Heritage", img:"assets/img/pf-rma-1.jpg", alt:"بوستر ريال مدريد بكولاج تاريخ النادي"},
+    {id:"pf-rma-2", cat:"football", ar:"ريال مدريد · الشعار", en:"Real Madrid Crest", img:"assets/img/pf-rma-2.jpg", alt:"بوستر ريال مدريد بالشعار على قماش رمادي"},
+    {id:"pf-rma-3", cat:"football", ar:"ريال مدريد · الفريق", en:"Real Madrid Squad", img:"assets/img/pf-rma-3.jpg", alt:"بوستر ريال مدريد براموس ومودريتش ورونالدو"},
+    {id:"pf-ronaldo", cat:"football", ar:"رونالدو · مانشستر يونايتد", en:"Ronaldo · Man United", img:"assets/img/pf-ronaldo.jpg", alt:"بوستر رونالدو بقميص مانشستر يونايتد"},
+    {id:"pf-maaloul", cat:"football", ar:"معلول · الأهلي", en:"Maaloul · Al Ahly", img:"assets/img/pf-maaloul.jpg", alt:"بوستر معلول بقميص الأهلي رقم 21"},
+    {id:"pf-hadary", cat:"football", ar:"الحضري · منتخب مصر", en:"El Hadary · Egypt", img:"assets/img/pf-hadary.jpg", alt:"بوستر الحضري بقميص منتخب مصر"},
+    {id:"pf-car-amg", cat:"cars", ar:"مرسيدس AMG GT", en:"Mercedes AMG GT", img:"assets/img/pf-car-amg.jpg", alt:"بوستر مرسيدس AMG GT بلاك سيريز"},
+    {id:"pf-car-red", cat:"cars", ar:"أودي R8", en:"Audi R8", img:"assets/img/pf-car-red.jpg", alt:"بوستر أودي R8 حمرا"},
+    {id:"pf-car-m5", cat:"cars", ar:"بي إم دبليو M5", en:"BMW M5", img:"assets/img/pf-car-m5.jpg", alt:"بوستر بي إم دبليو M5 رمادي"},
+    {id:"pf-car-ferrari", cat:"cars", ar:"فيراري · كولاج", en:"Ferrari Collage", img:"assets/img/pf-car-ferrari.jpg", alt:"بوستر فيراري بكولاج صور العربية"},
+    {id:"pf-car-911", cat:"cars", ar:"بورش 911 تيربو S", en:"Porsche 911 Turbo S", img:"assets/img/pf-car-911.jpg", alt:"بوستر بورش 911 تيربو S"},
+    {id:"pf-car-m3", cat:"cars", ar:"بي إم دبليو M3 E30", en:"BMW M3 E30", img:"assets/img/pf-car-m3.jpg", alt:"بوستر بي إم دبليو M3 E30 بخطوط M"},
+    {id:"pf-art-1", cat:"art", ar:"كولاج · أبيض وأسود", en:"Monochrome Collage", img:"assets/img/pf-art-1.jpg", alt:"بوستر كولاج أبيض وأسود بإيدين ووجوه"},
+    {id:"pf-art-2", cat:"art", ar:"Think Less Do More", en:"Think Less Do More", img:"assets/img/pf-art-2.jpg", alt:"بوستر تايبوجرافي Think Less Do More"},
+    {id:"pf-art-3", cat:"art", ar:"دوبامين", en:"Dopamine", img:"assets/img/pf-art-3.jpg", alt:"بوستر دوبامين بعين ومخ وأقراص وموزة"},
+    {id:"pf-art-4", cat:"art", ar:"أقنعة", en:"Masks", img:"assets/img/pf-art-4.jpg", alt:"بوستر سريالي لشخص واقف حواليه أقنعة طايرة"}
   ];
   var SETS = [
     {id:"set-barca", cat:"football", ar:"طقم برشلونة · 3 تصميمات", en:"Barcelona Set", ids:["pf-barca-1","pf-barca-2","pf-barca-3"], off:0.10, img:"assets/img/pf-barca-2.jpg", alt:"طقم 3 بوسترات برشلونة"},
@@ -68,8 +80,9 @@
   function setPrice(st, size, q){ return Math.round(READY_PRICE[size] * st.ids.length * (1 - st.off)) * (q || 1); }
   function setFull(st, size, q){ return READY_PRICE[size] * st.ids.length * (q || 1); }
   var READY_CATS = [
-    {id:"football", ar:"كورة", en:"Football", note:"6 تصميمات · من 220 ج.م"},
-    {id:"cars", ar:"عربيات", en:"Cars", note:"تصميمين · من 220 ج.م"}
+    {id:"football", ar:"كورة", en:"Football", note:"10 تصميمات · من 220 ج.م"},
+    {id:"cars", ar:"عربيات", en:"Cars", note:"6 تصميمات · من 220 ج.م"},
+    {id:"art", ar:"بوسترات فنية", en:"Art Posters", note:"4 تصميمات · من 220 ج.م"}
   ];
   POSTERS[1].ar = POSTERS[1].ar.replace("%s", "\u206630×40\u2069");
 
