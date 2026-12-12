@@ -1,6 +1,7 @@
 (function(){
   "use strict";
   var SINGLE = window.SL_SINGLE || null;
+  var PAGE = window.SL_PAGE || null;
   var WA = "201125874109";
   var CUR = "ج.م";
 
@@ -648,6 +649,7 @@
     document.querySelectorAll(".view").forEach(function(v){ v.classList.toggle("on", v.id === "frames"); });
     var sv = document.getElementById("stickers"); if (sv) sv.hidden = true;
     var rsec = document.getElementById("readySec"); if (rsec) rsec.hidden = true;
+    var chc = document.getElementById("framesChooser"); if (chc) chc.hidden = true;
     var sh = document.querySelector("#frames .sec-h");
     if (sh){
       var num = sh.querySelector(".num"); if (num) num.textContent = "READY POSTERS";
@@ -667,20 +669,49 @@
     cta.innerHTML = '<p>عايز صورتك أنت على البوستر؟</p><a class="btn solid" href="/sticklab/#frames">اعمل فريم بتصميمك · من ' + POSTERS[0].price + ' ' + CUR + '</a>';
     var host = gp.parentNode || gp;
     host.appendChild(cta);
+  } else if (PAGE === "custom" || PAGE === "ready"){
+    document.body.classList.add("single", "cat");
+    document.querySelectorAll(".view").forEach(function(v){ v.classList.toggle("on", v.id === "frames"); });
+    var sv2 = document.getElementById("stickers"); if (sv2) sv2.hidden = true;
+    var ch2 = document.getElementById("framesChooser"); if (ch2) ch2.hidden = true;
+    var sh2 = document.querySelector("#frames .sec-h");
+    var wrap2 = document.querySelector("#frames .wrap") || document.querySelector("#frames");
+    if (wrap2 && !document.querySelector(".backlink")){
+      var bl2 = document.createElement("a");
+      bl2.className = "backlink"; bl2.href = "/sticklab/#frames"; bl2.textContent = "→ الفريمات";
+      wrap2.insertBefore(bl2, wrap2.firstChild);
+    }
+    function setFramesHead(kicker, title, text){
+      if (!sh2) return;
+      var n2 = sh2.querySelector(".num"); if (n2) n2.textContent = kicker;
+      var h2e = sh2.querySelector("h2");
+      if (h2e){ var hh2 = document.createElement("h1"); hh2.className = h2e.className; hh2.textContent = title; h2e.replaceWith(hh2); }
+      var p2 = sh2.querySelector("p"); if (p2) p2.textContent = text;
+    }
+    if (PAGE === "custom"){
+      var rs3 = document.getElementById("readySec"); if (rs3) rs3.hidden = true;
+      var cl3 = document.getElementById("catLinks"); if (cl3) cl3.hidden = true;
+      setFramesHead("CUSTOM FRAMES", "فريمات بصورتك", FRAME_DESC);
+      POSTERS.forEach(function(p){ gp.appendChild(posterCard(p, productHref(p.id))); });
+    } else {
+      var gpc = document.getElementById("gridPosters"); if (gpc) gpc.hidden = true;
+      setFramesHead("READY POSTERS", "بوسترات بتصميمات جاهزة", READY_DESC);
+      var clr = document.getElementById("catLinks");
+      if (clr){
+        READY_CATS.forEach(function(c){
+          var a2 = document.createElement("a");
+          a2.className = "cat-link"; a2.href = "/sticklab/pc/" + c.id + "/";
+          a2.innerHTML = '<b>' + c.ar + '</b><span>' + c.note + '</span>';
+          clr.appendChild(a2);
+        });
+      }
+      var grr = document.getElementById("gridReady");
+      if (grr) READY.forEach(function(r){ grr.appendChild(readyCard(r, productHref(r.id))); });
+    }
   } else {
     STICKERS.forEach(function(c){ gs.appendChild(stickerCard(c, productHref(c.id))); });
-    POSTERS.forEach(function(p){ gp.appendChild(posterCard(p, productHref(p.id))); });
-    var gr = document.getElementById("gridReady");
-    if (gr) READY.forEach(function(r){ gr.appendChild(readyCard(r, productHref(r.id))); });
-    var cl = document.getElementById("catLinks");
-    if (cl){
-      READY_CATS.forEach(function(c){
-        var a = document.createElement("a");
-        a.className = "cat-link"; a.href = "/sticklab/pc/" + c.id + "/";
-        a.innerHTML = '<b>' + c.ar + '</b><span>' + c.note + '</span>';
-        cl.appendChild(a);
-      });
-    }
+    var chooser = document.getElementById("framesChooser");
+    if (chooser){ chooser.hidden = false; gp.hidden = true; var rsx = document.getElementById("readySec"); if (rsx) rsx.hidden = true; }
   }
 
   /* ---------- search ---------- */
