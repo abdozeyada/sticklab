@@ -1,0 +1,107 @@
+/* StickLab orders: sheet row + email copy (with photos) + Telegram message (with photo).
+   Secrets live in Project Settings > Script properties, never in this file:
+     TELEGRAM_TOKEN  the bot token from BotFather
+     TELEGRAM_CHAT   the chat id that receives orders
+   Deploy: Deploy > New deployment > Web app, Execute as: Me, Who has access: Anyone. */
+
+var SHEET_ID = '1VLTtl_OD8WhbPIPy-1CwDIYb1sRTZfvLBDD7dWzKlYQ';
+var TAB = 'Orders';
+var EMAIL = 'abdozeyadam@gmail.com';
+
+function doPost(e) {
+  var out = { ok: false };
+  try {
+    var o = JSON.parse(e.postData.contents);
+    var props = PropertiesService.getScriptProperties();
+    var token = props.getProperty('TELEGRAM_TOKEN');
+    var chat = props.getProperty('TELEGRAM_CHAT');
+    var photos = o.photos || [];
+
+    /* 1) الصف في الشيت */
+    try {
+      var sh = SpreadsheetApp.openById(SHEET_ID).getSheetByName(TAB);
+      sh.appendRow([
+        o.ref, new Date(), o.name, "'" + o.phone, o.region, o.address,
+        (o.items || []).map(function (i) { return i.desc || (i.item + ' × ' + i.qty); }).join(' | '),
+        o.subtotal, o.shipping, o.total,
+        (o.note || '-') + (o.coupon ? ' · كود خصم: ' + o.coupon : ''),
+        o.colors || '-'
+      ]);
+      out.sheet = true;
+    } catch (err) { out.sheet = String(err); }
+
+    /* 2) الإيميل، ومعاه الصور */
+    try {
+      var opts = { to: EMAIL, subject: 'طلب جديد ' + o.ref + ' · ' + o.total + ' ج.م', body: orderText(o) };
+      if (photos.length) {
+        opts.attachments = photos.map(function (p) {
+          return Utilities.newBlob(Utilities.base64Decode(p.data), p.type || 'image/jpeg', p.name || (o.ref + '.jpg'));
+        });
+      }
+      MailApp.sendEmail(opts);
+      out.mail = true;
+    } catch (err) { out.mail = String(err); }
+
+    /* 3) تيليجرام: رسالة، وصورة معاها لو فيه */
+    if (token && chat) {
+      try {
+        var r = UrlFetchApp.fetch('https://api.telegram.org/bot' + token + '/sendMessage', {
+          method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+          payload: JSON.stringify({ chat_id: chat, text: orderText(o), disable_web_page_preview: true })
+        });
+        out.telegram = JSON.parse(r.getContentText()).ok === true;
+        if (photos.length && out.telegram) {
+          var sent = 0;
+          photos.forEach(function (p) {
+            var blob = Utilities.newBlob(Utilities.base64Decode(p.data), p.type || 'image/jpeg', p.name || (o.ref + '.jpg'));
+            var up = UrlFetchApp.fetch('https://api.telegram.org/bot' + token + '/sendPhoto', {
+              method: 'post', muteHttpExceptions: true,
+              payload: { chat_id: String(chat), caption: o.ref + ' · صورة الفريم', photo: blob }
+            });
+            if (JSON.parse(up.getContentText()).ok === true) sent++;
+          });
+          out.photos = sent + '/' + photos.length;
+        }
+      } catch (err) { out.telegram = String(err); }
+    } else {
+      out.telegram = 'no token/chat in Script properties';
+    }
+
+    out.ok = true;
+    out.ref = o.ref;
+  } catch (err) {
+    out.error = String(err);
+  }
+  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function orderText(o) {
+  var L = [];
+  L.push('طلب جديد من ستيك لاب · ' + o.ref);
+  L.push('');
+  (o.items || []).forEach(function (i) {
+    L.push('• ' + (i.desc || (i.item + ' × ' + i.qty)) + ' = ' + i.price + ' ج.م');
+    if (i.url) L.push('  ' + i.url);
+  });
+  L.push('');
+  L.push('المنتجات: ' + o.subtotal + ' ج.م');
+  if (o.discount > 0) L.push('الخصم (' + o.coupon + '): - ' + o.discount + ' ج.م');
+  L.push('الشحن: ' + o.shipping + ' ج.م');
+  L.push('الإجمالي: ' + o.total + ' ج.م');
+  L.push('');
+  L.push('الاسم: ' + (o.name || '-'));
+  L.push('الموبايل: ' + (o.phone || '-'));
+  L.push('المنطقة: ' + (o.region || '-'));
+  L.push('العنوان: ' + (o.address || '-'));
+  if (o.note) L.push('ملاحظة: ' + o.note);
+  if (o.colors) L.push('لون الفريم: ' + o.colors);
+  L.push('الصور: ' + ((o.photos || []).length ? (o.photos.length + ' صورة') : 'مفيش'));
+  L.push('');
+  L.push('الوقت: ' + Utilities.formatDate(new Date(), 'Africa/Cairo', 'yyyy-MM-dd HH:mm'));
+  return L.join('\n');
+}
+
+function doGet() {
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, service: 'sticklab orders' }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
