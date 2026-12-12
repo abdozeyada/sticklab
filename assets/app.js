@@ -1078,8 +1078,7 @@
     if (!cart.length) return;
     coForm.hidden = false; coDone.hidden = true;
     orderErr("");
-    var pb = document.getElementById("placeOrder");
-    if (pb){ pb.disabled = false; pb.textContent = "أكد الطلب"; }
+    relay("");
     if (fCoupon && couponCode){ fCoupon.value = couponCode; applyCoupon(); }
     coSum.innerHTML = summaryHTML();
     renderUploads();
@@ -1255,8 +1254,8 @@
     img.onerror = function(){ URL.revokeObjectURL(url); cb(false); };
     img.src = url;
   }
-  function prepareFrameFiles(cb){
-    var ins = frameInputs(), i = 0;
+  function prepareFrameFiles(cb, keep){
+    var ins = keep && keep.length ? keep : frameInputs(), i = 0;
     (function step(){
       if (i >= ins.length){
         var total = 0;
@@ -1269,8 +1268,8 @@
       shrinkTo(inp, file, function(){ step(); });
     })();
   }
-  function sendWithFile(o){
-    var ins = frameInputs();
+  function sendWithFile(o, keep){
+    var ins = keep && keep.length ? keep : frameInputs();
     if (!ins.length) return;
     var form = document.createElement("form");
     form.method = "POST";
@@ -1330,6 +1329,12 @@
     coSumDone.innerHTML = summaryHTML();
     coForm.hidden = true; coDone.hidden = false;
   }
+  var coRelayEl = document.getElementById("coRelay");
+  function relay(msg){
+    if (!coRelayEl) return;
+    if (msg){ coRelayEl.textContent = msg; coRelayEl.hidden = false; }
+    else { coRelayEl.textContent = ""; coRelayEl.hidden = true; }
+  }
   var coErr = document.getElementById("coErr");
   function orderErr(msg){
     if (!coErr) return;
@@ -1363,7 +1368,7 @@
         settled = true;
         try { if (ctrl) ctrl.abort(); } catch (e) {}
         reject(new Error("timeout"));
-      }, 10000);
+      }, 30000);
       function ok(v){ if (settled) return; settled = true; clearTimeout(timer); resolve(v); }
       function no(e){ if (settled) return; settled = true; clearTimeout(timer); reject(e); }
       fetch(DELIVERY.endpoint, {
@@ -1388,43 +1393,36 @@
     if (!validate()) return;
     orderErr("");
     var o = orderPayload();
-    var btn = document.getElementById("placeOrder");
-    btn.disabled = true; btn.textContent = "بنسجل الطلب...";
-    function fail(){
-      btn.disabled = false; btn.textContent = "أكد الطلب";
-      orderErr("مقدرناش نسجل الأوردر دلوقتي. جرّب «أكد الطلب» تاني، أو اضغط «ابعت الأوردر على واتساب» تحت وابعتهولنا على طول.");
-      var wb = document.getElementById("waOrder");
-      if (wb){ wb.classList.add("flash"); setTimeout(function(){ wb.classList.remove("flash"); }, 4000); }
+    var frames = hasFrame();
+    var frameFiles = frames ? frameInputs() : [];
+    var waHref = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(orderText(o));
+    /* التأكيد بيظهر على طول. الإرسال بيتم في الخلفية والعميل مش مستني حاجة. */
+    showDone(o);
+    var coWa = document.getElementById("coWa");
+    if (coWa){ coWa.href = waHref; coWa.classList.remove("flash"); }
+    relay("وصلنا طلبك، وبنأكده في الخلفية. مش محتاج تستنى.");
+    document.body.style.overflow = "hidden";
+    cart = []; repaintAll();
+    function sent(){
+      relay(frames ? "الطلب اتسجل ✓ · صور الفريمات اتبعتت معاه" : "الطلب اتسجل ✓");
     }
-    function done(){
-      btn.disabled = false; btn.textContent = "أكد الطلب";
-      showDone(o);
-      cart = []; repaintAll();
-      document.body.style.overflow = "hidden";
+    function notYet(){
+      relay("لسه ماجاش عندنا. اضغط «ابعت نسخة على واتساب» تحت وابعته على طول، أو جرّب تاني بعد شوية.");
+      if (coWa) coWa.classList.add("flash");
     }
-    function afterOk(){
-      if (hasFrame()) sendWithFile(o);
-      done();
+    function startRelay(withPhotos){
+      if (DELIVERY.mode === "email" && DELIVERY.endpoint){
+        postOrder(o).then(function(){ if (withPhotos) sendWithFile(o, frameFiles); sent(); }).catch(notYet);
+      } else { sent(); }
     }
-    if (DELIVERY.mode === "email" && DELIVERY.endpoint){
-      var pre = function(cb){ cb(); };
-      if (hasFrame()){
-        pre = function(cb){
-          prepareFrameFiles(function(okAll){
-            if (!okAll){
-              btn.disabled = false; btn.textContent = "أكد الطلب";
-              fErr("الصور كبيرة أوي. خلي مجموع الصور أقل من 9 ميجا.");
-              return;
-            }
-            fErr("");
-            cb();
-          });
-        };
-      }
-      pre(function(){ postOrder(o).then(afterOk).catch(fail); });
-    } else {
-      setTimeout(done, 300);
-    }
+    if (frames){
+      prepareFrameFiles(function(sizeOk){
+        if (!sizeOk){
+          relay("الطلب اتسجل عندك، بس صور الفريمات أكبر من 9 ميجا فمش هتتبعت. ابعتها على واتساب بنفس رقم الطلب " + o.ref + ".");
+          startRelay(false);
+        } else startRelay(true);
+      }, frameFiles);
+    } else startRelay(false);
   });
 
   var top = document.getElementById("topbar");
