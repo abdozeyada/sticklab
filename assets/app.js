@@ -845,7 +845,8 @@
   var DELIVERY = { mode:"email", endpoint:"https://formsubmit.co/ajax/52fbeb0ed730d2a22f163bebff05f587" };
   /* أكواد الخصم: {code:"...", pct:10} نسبة، أو {code:"...", amount:25} مبلغ ثابت.
      القايمة فاضية لحد ما الأكواد الحقيقية تتحدد، وأي كود مش موجود فيها بيتراجع على التليفون. */
-  var COUPONS = [];
+  var COUPONS = [{code:"STICK15", pct:15}];
+  var FREE_SHIP = 1400;
   var coupon = null, couponCode = "";
   var checkout = document.getElementById("checkout");
   var coForm = document.getElementById("coForm");
@@ -882,15 +883,19 @@
     else if (coupon.amount) v = coupon.amount;
     return Math.max(0, Math.min(sub, v));
   }
+  function freeShip(){ return subtotal() >= FREE_SHIP; }
+  function shipFee(){ return freeShip() ? 0 : (region ? region.fee : 0); }
   function summaryHTML(){
-    var sub = subtotal(), fee = region ? region.fee : 0, disc = discount();
+    var sub = subtotal(), disc = discount(), fee = shipFee();
     var rows = cart.map(function(it){
       return '<div class="r"><span>' + itemLabel(it) + ' · ' + itemQtyText(it) + '</span><b>' + money(itemPrice(it)) + '</b></div>';
     }).join("");
     if (disc > 0){
       rows += '<div class="r disc"><span>خصم · ' + couponCode + '</span><b>− ' + money(disc) + '</b></div>';
     }
-    rows += '<div class="r"><span>الشحن' + (region ? " · " + region.ar : "") + '</span><b>' + (region ? money(fee) : "حسب المنطقة") + '</b></div>';
+    var freeNow = freeShip();
+    rows += '<div class="r"><span>الشحن' + (region ? " · " + region.ar : "") + '</span><b>' + (freeNow ? "مجاناً" : (region ? money(fee) : "حسب المنطقة")) + '</b></div>';
+    if (!freeNow && region) rows += '<div class="r hint"><span>فاضل ' + money(Math.max(0, FREE_SHIP - sub)) + ' وتاخد شحن مجاني</span><b></b></div>';
     rows += '<div class="r tot"><span>الإجمالي</span><b>' + money(sub - disc + fee) + '</b></div>';
     return rows;
   }
@@ -1087,6 +1092,7 @@
   }
   function sendWithFile(o){
     var ins = frameInputs();
+    if (!ins.length) return;
     var form = document.createElement("form");
     form.method = "POST";
     form.action = DELIVERY.endpoint.replace("/ajax/", "/");
@@ -1094,23 +1100,12 @@
     form.target = "slSink";
     form.style.display = "none";
     var fields = {
-      _subject: "طلب جديد " + o.ref + " · " + o.total + " ج.م",
+      _subject: "صور أوردر " + o.ref,
       _template: "table",
       _captcha: "false",
       "رقم الطلب": o.ref,
-      "التاريخ": o.created,
-      "الاسم": o.name,
-      "الموبايل": o.phone,
-      "المنطقة": o.region,
-      "العنوان": o.address,
-      "المنتجات": o.items.map(function(i){ return i.desc; }).join(" | "),
-      "المنتجات (ج.م)": o.subtotal,
-      "الشحن (ج.م)": o.shipping,
-      "كود الخصم": o.coupon || "-",
-      "الخصم (ج.م)": o.discount,
-      "الإجمالي (ج.م)": o.total,
       "عدد الصور": ins.length,
-      "ملاحظة": (o.note ? o.note + " · " : "") + (ins.length > 1 ? "مع الأوردر " + ins.length + " صور فريمات" : "مع الأوردر صورة الفريم")
+      "ملاحظة": "صور الفريمات الخاصة بالأوردر " + o.ref
     };
     Object.keys(fields).forEach(function(k){
       var i = document.createElement("input");
@@ -1131,12 +1126,13 @@
       address: document.getElementById("fAddr").value.trim(),
       note: document.getElementById("fNote").value.trim(),
       region: region ? region.ar : "",
-      shipping: region ? region.fee : 0,
+      shipping: shipFee(),
+      freeShipping: freeShip(),
       items: cart.map(function(it){ return { item: itemLabel(it), qty: it.q, desc: itemLabel(it) + " · " + itemQtyText(it), price: itemPrice(it) }; }),
       coupon: couponCode,
       discount: discount(),
       subtotal: subtotal(),
-      total: subtotal() - discount() + (region ? region.fee : 0)
+      total: subtotal() - discount() + shipFee()
     };
   }
   function orderText(o){
@@ -1155,55 +1151,83 @@
     coSumDone.innerHTML = summaryHTML();
     coForm.hidden = true; coDone.hidden = false;
   }
+  var coErr = document.getElementById("coErr");
+  function orderErr(msg){
+    if (!coErr) return;
+    if (msg){ coErr.textContent = msg; coErr.hidden = false; }
+    else { coErr.textContent = ""; coErr.hidden = true; }
+  }
+  function postOrder(o){
+    var payload = {
+      _subject: "طلب جديد " + o.ref + " · " + o.total + " ج.م",
+      _template: "table",
+      "رقم الطلب": o.ref,
+      "التاريخ": o.created,
+      "الاسم": o.name,
+      "الموبايل": o.phone,
+      "المنطقة": o.region,
+      "العنوان": o.address,
+      "المنتجات": o.items.map(function(i){ return i.desc; }).join(" | "),
+      "المنتجات (ج.م)": o.subtotal,
+      "الشحن (ج.م)": o.shipping,
+      "كود الخصم": o.coupon || "-",
+      "الخصم (ج.م)": o.discount,
+      "الإجمالي (ج.م)": o.total,
+      "ملاحظة": (o.note || "-") + (o.freeShipping ? " · شحن مجاني" : "") +
+        (hasFrame() ? " · الصور بتوصل في إيميل منفصل بنفس رقم الطلب" : "")
+    };
+    return fetch(DELIVERY.endpoint, {
+      method: "POST",
+      headers: {"Content-Type": "application/json", "Accept": "application/json"},
+      body: JSON.stringify(payload)
+    }).then(function(r){
+      return r.text().then(function(t){
+        var j = null;
+        try { j = JSON.parse(t); } catch (e) {}
+        var ok = r.ok && j && (j.success === true || String(j.success).toLowerCase() === "true");
+        if (!ok) throw new Error("sink " + r.status);
+        return true;
+      });
+    });
+  }
   document.getElementById("orderForm").addEventListener("submit", function(e){
     e.preventDefault();
     if (!cart.length){ closeCheckout(); return; }
     if (!validate()) return;
+    orderErr("");
     var o = orderPayload();
     var btn = document.getElementById("placeOrder");
     btn.disabled = true; btn.textContent = "بنسجل الطلب...";
+    function fail(){
+      btn.disabled = false; btn.textContent = "أكد الطلب";
+      orderErr("مقدرناش نسجل الأوردر. جرّب تاني بعد شوية، أو كلّمنا على 01125874154 ونعمله معاك على التليفون.");
+    }
     function done(){
       btn.disabled = false; btn.textContent = "أكد الطلب";
       showDone(o);
       cart = []; repaintAll();
       document.body.style.overflow = "hidden";
     }
-    if (hasFrame() && DELIVERY.mode === "email"){
-      prepareFrameFiles(function(okAll){
-        if (!okAll){
-          btn.disabled = false; btn.textContent = "أكد الطلب";
-          fErr("الصور كبيرة أوي. خلي مجموع الصور أقل من 9 ميجا.");
-          return;
-        }
-        fErr("");
-        sendWithFile(o);
-        setTimeout(done, 1800);
-      });
-      return;
+    function afterOk(){
+      if (hasFrame()) sendWithFile(o);
+      done();
     }
     if (DELIVERY.mode === "email" && DELIVERY.endpoint){
-      var payload = {
-        _subject: "طلب جديد " + o.ref + " · " + o.total + " ج.م",
-        _template: "table",
-        "رقم الطلب": o.ref,
-        "التاريخ": o.created,
-        "الاسم": o.name,
-        "الموبايل": o.phone,
-        "المنطقة": o.region,
-        "العنوان": o.address,
-        "المنتجات": o.items.map(function(i){ return i.desc; }).join(" | "),
-        "المنتجات (ج.م)": o.subtotal,
-        "الشحن (ج.م)": o.shipping,
-        "كود الخصم": o.coupon || "-",
-        "الخصم (ج.م)": o.discount,
-        "الإجمالي (ج.م)": o.total,
-        "ملاحظة": o.note || "-"
-      };
-      fetch(DELIVERY.endpoint, {
-        method: "POST",
-        headers: {"Content-Type": "application/json", "Accept": "application/json"},
-        body: JSON.stringify(payload)
-      }).then(done).catch(done);
+      var pre = function(cb){ cb(); };
+      if (hasFrame()){
+        pre = function(cb){
+          prepareFrameFiles(function(okAll){
+            if (!okAll){
+              btn.disabled = false; btn.textContent = "أكد الطلب";
+              fErr("الصور كبيرة أوي. خلي مجموع الصور أقل من 9 ميجا.");
+              return;
+            }
+            fErr("");
+            cb();
+          });
+        };
+      }
+      pre(function(){ postOrder(o).then(afterOk).catch(fail); });
     } else {
       setTimeout(done, 300);
     }
