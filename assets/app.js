@@ -571,6 +571,7 @@
   /* ---------- clear cart ---------- */
   document.getElementById("clearCart").addEventListener("click", function(){
     cart = [];
+    coupon = null; couponCode = "";
     repaintAll();
     closeDrawer();
   });
@@ -599,6 +600,10 @@
 
   /* ---------- checkout ---------- */
   var DELIVERY = { mode:"email", endpoint:"https://formsubmit.co/ajax/52fbeb0ed730d2a22f163bebff05f587" };
+  /* أكواد الخصم: {code:"...", pct:10} نسبة، أو {code:"...", amount:25} مبلغ ثابت.
+     القايمة فاضية لحد ما الأكواد الحقيقية تتحدد، وأي كود مش موجود فيها بيتراجع على التليفون. */
+  var COUPONS = [];
+  var coupon = null, couponCode = "";
   var checkout = document.getElementById("checkout");
   var coForm = document.getElementById("coForm");
   var coDone = document.getElementById("coDone");
@@ -619,18 +624,37 @@
     for (var i = 0; i < 4; i++) k += al[Math.floor(Math.random() * al.length)];
     return "SL-" + String(d.getFullYear()).slice(2) + p(d.getMonth() + 1) + p(d.getDate()) + "-" + k;
   }
+  function findCoupon(code){
+    var c = String(code || "").trim().toUpperCase();
+    if (!c) return null;
+    for (var i = 0; i < COUPONS.length; i++){
+      if (String(COUPONS[i].code).toUpperCase() === c) return COUPONS[i];
+    }
+    return null;
+  }
+  function discount(){
+    if (!coupon) return 0;
+    var sub = subtotal(), v = 0;
+    if (coupon.pct) v = Math.round(sub * coupon.pct / 100);
+    else if (coupon.amount) v = coupon.amount;
+    return Math.max(0, Math.min(sub, v));
+  }
   function summaryHTML(){
-    var sub = subtotal(), fee = region ? region.fee : 0;
+    var sub = subtotal(), fee = region ? region.fee : 0, disc = discount();
     var rows = cart.map(function(it){
       return '<div class="r"><span>' + itemLabel(it) + ' · ' + itemQtyText(it) + '</span><b>' + money(itemPrice(it)) + '</b></div>';
     }).join("");
+    if (disc > 0){
+      rows += '<div class="r disc"><span>خصم · ' + couponCode + '</span><b>− ' + money(disc) + '</b></div>';
+    }
     rows += '<div class="r"><span>الشحن' + (region ? " · " + region.ar : "") + '</span><b>' + (region ? money(fee) : "حسب المنطقة") + '</b></div>';
-    rows += '<div class="r tot"><span>الإجمالي</span><b>' + money(sub + fee) + '</b></div>';
+    rows += '<div class="r tot"><span>الإجمالي</span><b>' + money(sub - disc + fee) + '</b></div>';
     return rows;
   }
   function openCheckout(){
     if (!cart.length) return;
     coForm.hidden = false; coDone.hidden = true;
+    if (fCoupon && couponCode){ fCoupon.value = couponCode; applyCoupon(); }
     coSum.innerHTML = summaryHTML();
     renderUploads();
     fRegion.value = region ? region.id : "";
@@ -696,6 +720,38 @@
     document.getElementById(id).addEventListener("input", function(){ bad(this, false); });
   });
   fRegion.addEventListener("change", function(){ bad(this, false); setRegion(this.value); coSum.innerHTML = summaryHTML(); });
+
+  var fCoupon = document.getElementById("fCoupon"),
+      fCouponApply = document.getElementById("fCouponApply"),
+      fCouponMsg = document.getElementById("fCouponMsg");
+  function applyCoupon(){
+    var code = String(fCoupon.value || "").trim().toUpperCase();
+    fCoupon.value = code;
+    var hit = findCoupon(code);
+    couponCode = code;
+    coupon = hit || null;
+    if (!code){
+      fCouponMsg.hidden = true;
+    } else if (hit){
+      fCouponMsg.hidden = false;
+      fCouponMsg.className = "coupon-msg";
+      fCouponMsg.textContent = "الكود " + code + " اتفعّل · " + (hit.pct ? "خصم " + hit.pct + "%" : "خصم " + money(hit.amount));
+    } else {
+      fCouponMsg.hidden = false;
+      fCouponMsg.className = "coupon-msg bad";
+      fCouponMsg.textContent = "الكود " + code + " هيتراجع معاك على التليفون قبل تأكيد الطلب، ولو سليم بيتطبق على الأوردر.";
+    }
+    coSum.innerHTML = summaryHTML();
+  }
+  if (fCouponApply) fCouponApply.addEventListener("click", applyCoupon);
+  if (fCoupon){
+    fCoupon.addEventListener("keydown", function(e){
+      if (e.key === "Enter"){ e.preventDefault(); applyCoupon(); }
+    });
+    fCoupon.addEventListener("blur", function(){
+      if (String(fCoupon.value || "").trim().toUpperCase() !== couponCode) applyCoupon();
+    });
+  }
 
   function frameInputs(){ return [].slice.call(document.querySelectorAll("#fUploadList input[type=file]")); }
   function slotKey(it, k){ return (it.t === "poster" ? "poster:" + it.id : "item:" + it.id) + "#" + k; }
@@ -803,6 +859,8 @@
       "المنتجات": o.items.map(function(i){ return i.desc; }).join(" | "),
       "المنتجات (ج.م)": o.subtotal,
       "الشحن (ج.م)": o.shipping,
+      "كود الخصم": o.coupon || "-",
+      "الخصم (ج.م)": o.discount,
       "الإجمالي (ج.م)": o.total,
       "عدد الصور": ins.length,
       "ملاحظة": (o.note ? o.note + " · " : "") + (ins.length > 1 ? "مع الأوردر " + ins.length + " صور فريمات" : "مع الأوردر صورة الفريم")
@@ -828,8 +886,10 @@
       region: region ? region.ar : "",
       shipping: region ? region.fee : 0,
       items: cart.map(function(it){ return { item: itemLabel(it), qty: it.q, desc: itemLabel(it) + " · " + itemQtyText(it), price: itemPrice(it) }; }),
+      coupon: couponCode,
+      discount: discount(),
       subtotal: subtotal(),
-      total: subtotal() + (region ? region.fee : 0)
+      total: subtotal() - discount() + (region ? region.fee : 0)
     };
   }
   function orderText(o){
@@ -837,7 +897,10 @@
     if (o.note) lines.push("ملاحظة: " + o.note);
     lines.push("");
     cart.forEach(function(it){ lines.push(itemLine(it)); });
-    lines.push("", "المنتجات: " + money(o.subtotal), "الشحن: " + money(o.shipping), "الإجمالي: " + money(o.total));
+    lines.push("", "المنتجات: " + money(o.subtotal));
+    if (o.discount > 0) lines.push("الخصم (" + o.coupon + "): - " + money(o.discount));
+    if (o.coupon && !o.discount) lines.push("كود الخصم المطلوب: " + o.coupon + " (يتأكد على التليفون)");
+    lines.push("الشحن: " + money(o.shipping), "الإجمالي: " + money(o.total));
     return lines.join("\n");
   }
   function showDone(o){
@@ -884,6 +947,8 @@
         "المنتجات": o.items.map(function(i){ return i.desc; }).join(" | "),
         "المنتجات (ج.م)": o.subtotal,
         "الشحن (ج.م)": o.shipping,
+        "كود الخصم": o.coupon || "-",
+        "الخصم (ج.م)": o.discount,
         "الإجمالي (ج.م)": o.total,
         "ملاحظة": o.note || "-"
       };
