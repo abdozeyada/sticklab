@@ -307,7 +307,7 @@
       '<div class="body">' +
         '<div class="name"><h3>' + p.ar + '</h3><p class="en">' + p.en + '</p></div>' +
         '<div class="price">' + p.price + ' ' + CUR + '</div>' +
-        '<p class="note"><b>بتصميمك أنت.</b> طباعة ديجيتال بأعلى دقة على ورق Premium بيستحمل الخدش، وبرواز خشب نضيف بتشطيب بسيط. بترفع صورتك في صفحة الطلب.</p>' +
+        '<p class="note"><b>بتصميمك أنت.</b> طباعة ديجيتال بأعلى دقة على ورق Premium بيستحمل الخدش، وبرواز خشب نضيف بتشطيب بسيط. بترفع صورتك في نافذة الطلب.</p>' +
         '<div class="qty">' +
           '<button type="button" data-d="-1" aria-label="قلل الكمية">−</button>' +
           '<span class="val" data-qty>1</span>' +
@@ -521,7 +521,7 @@
     regionSel.value = region ? region.id : "";
     shipPick.innerHTML = region
       ? 'الشحن لمنطقتك: <b>' + money(region.fee) + '</b> · ' + region.ar
-      : 'لسه مختارتش منطقة. اختار من فوق، أو من جوه السلة، والشحن هيتحسب في صفحة الطلب.';
+      : 'لسه مختارتش منطقة. اختار من فوق، أو من جوه السلة، والشحن هيتحسب في نافذة الطلب.';
     repaintAll();
   }
   regionSel.addEventListener("change", function(){ setRegion(regionSel.value); });
@@ -591,6 +591,15 @@
     totalEl.textContent = money(sub);
     sumEl.textContent = money(sub);
     shipEl.textContent = freeNow ? "مجاناً" : (region ? money(fee) : "حسب المنطقة");
+    var prog = document.getElementById("cartShipProg");
+    if (prog){
+      var left = FREE_SHIP - sub;
+      prog.hidden = !cart.length;
+      prog.classList.toggle("on", left <= 0);
+      prog.innerHTML = left > 0
+        ? 'باقي لك <b>' + money(left) + '</b> على الشحن المجاني'
+        : 'مبروك، الشحن المجاني اتفعل';
+    }
     if (discRowEl){
       discRowEl.hidden = disc <= 0;
       discEl.textContent = "− " + money(disc);
@@ -612,7 +621,9 @@
     }
     linesEl.innerHTML = cart.map(function(it, i){
       var label = itemLabel(it);
-      var meta = it.t === "poster" ? "كاستم · " + itemQtyText(it) : itemQtyText(it);
+      var meta = it.t === "poster"
+        ? "كاستم · " + itemQtyText(it) + ' · <span class="need">محتاج صورة</span>'
+        : itemQtyText(it);
       return '<div class="line">' +
         '<div class="l"><b>' + label + '</b><span>' + meta + '</span>' +
           '<button class="x" type="button" data-rm="' + i + '" aria-label="شيل من السلة" title="شيل من السلة">' +
@@ -657,7 +668,7 @@
   /* ---------- render ---------- */
   var gs = document.getElementById("gridStickers"), gp = document.getElementById("gridPosters");
 
-  var FRAME_DESC = "بصورتك أنت: طباعة ديجيتال بأعلى دقة على ورق Premium بيستحمل الخدش والاستخدام مع الوقت، وبرواز خشب نضيف بتشطيب بسيط وشيك. بترفع صورتك في صفحة الطلب، وبنطبعها ونركبها قبل ما توصلك.";
+  var FRAME_DESC = "بصورتك أنت: طباعة ديجيتال بأعلى دقة على ورق Premium بيستحمل الخدش والاستخدام مع الوقت، وبرواز خشب نضيف بتشطيب بسيط وشيك. بترفع صورتك في نافذة الطلب، وبنطبعها ونركبها قبل ما توصلك.";
   var READY_DESC = "بوسترات بتصميمات جاهزة: طباعة ديجيتال بأعلى دقة على ورق Premium، وبرواز خشب نضيف بتشطيب بسيط وشيك. المقاسين 20×30 بـ 220 ج.م و30×40 بـ 300 ج.م، والبوستر بيوصلك مطبوع وراكب وجاهز للتعليق.";
   var PREMIUM = "بجودة Premium: طباعة نضيفة وحروف حادة، وفوق كل ستيكرة طبقة بتحميها من الماية والخدش ومن إنها تتقطع. بتتشال وتسيب المكان نضيف من غير لزق أو أثر، على اللابتوب أو الموبايل. متوسط مقاس الستيكرة 5×5 سم، واللي جوه الباكدج بيتختار من المجموعة.";
   function premiumDesc(ar){ return "ستيكرات " + ar + " " + PREMIUM; }
@@ -863,6 +874,29 @@
 
   /* ---------- search ---------- */
   var qInput = document.getElementById("q"), qClear = document.getElementById("qClear"), qEmpty = document.getElementById("qEmpty");
+  var qSug = document.getElementById("qSug");
+  function buildSug(){
+    if (!qSug || qSug.getAttribute("data-built")) return;
+    var names = ["بوسترات جاهزة"].concat(READY_CATS.map(function(c){ return c.name; }));
+    STICKERS.forEach(function(c){ names.push(c.ar); });
+    qSug.innerHTML = names.map(function(n){ return '<button type="button" class="sug">' + n + '</button>'; }).join("");
+    qSug.setAttribute("data-built", "1");
+    qSug.addEventListener("click", function(e){
+      var b = e.target.closest ? e.target.closest(".sug") : null;
+      if (!b) return;
+      qInput.value = b.textContent;
+      applyFilter();
+      qSug.hidden = true;
+    });
+  }
+  if (qSug){
+    buildSug();
+    qInput.addEventListener("focus", function(){ qSug.hidden = false; });
+    document.addEventListener("click", function(e){
+      if (e.target === qInput || (qSug && qSug.contains(e.target))) return;
+      qSug.hidden = true;
+    });
+  }
   function applyFilter(){
     var term = (qInput.value || "").trim().toLowerCase();
     var shown = 0;
@@ -874,6 +908,7 @@
     });
     qClear.hidden = !term;
     qEmpty.hidden = !term || shown > 0;
+    if (qSug){ if (shown === 0) qSug.hidden = false; else if (term) qSug.hidden = true; }
   }
   qInput.addEventListener("input", applyFilter);
   qInput.addEventListener("search", applyFilter);
@@ -965,7 +1000,10 @@
     }
     var freeNow = freeShip();
     rows += '<div class="r"><span>الشحن' + (region ? " · " + region.ar : "") + '</span><b>' + (freeNow ? "مجاناً" : (region ? money(fee) : "حسب المنطقة")) + '</b></div>';
-    if (!freeNow && region) rows += '<div class="r hint"><span>فاضل ' + money(Math.max(0, FREE_SHIP - sub)) + ' وتاخد شحن مجاني</span><b></b></div>';
+    var leftToFree = FREE_SHIP - sub;
+    rows += '<div class="r hint"><span>' + (leftToFree > 0
+      ? 'باقي لك ' + money(leftToFree) + ' على الشحن المجاني'
+      : 'مبروك، الشحن المجاني اتفعل') + '</span><b></b></div>';
     rows += '<div class="r tot"><span>الإجمالي</span><b>' + money(sub - disc + fee) + '</b></div>';
     return rows;
   }
