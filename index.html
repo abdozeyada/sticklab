@@ -268,7 +268,11 @@
   .line .q{display:flex;align-items:center;border:1px solid var(--line)}
   .line .q button{width:28px;height:28px;display:grid;place-items:center;color:#CFCFCF}
   .line .q span{min-width:26px;text-align:center;font-size:12.5px}
-  .line .x{font-size:11px;color:#7C7C7C;text-decoration:underline;align-self:flex-start;padding:2px 0}
+  .line .x{display:inline-flex;align-items:center;gap:5px;margin-top:7px;align-self:flex-start;
+    border:1px solid var(--line-2);border-radius:8px;padding:5px 9px;font-size:11px;color:#C9C9C9;
+    transition:border-color .25s ease,color .25s ease,background .25s ease}
+  .line .x svg{flex:none}
+  .line .x:hover,.line .x:focus-visible{border-color:#FF7B7B;color:#FF9A9A;background:rgba(255,80,80,.08)}
   .line .p{font-size:13px;font-weight:600;min-width:62px;text-align:end}
   .empty{color:var(--muted);font-size:13.5px;padding:20px 0;border-top:1px solid var(--line)}
   .drawer-f{border-top:1px solid var(--line-2);margin-top:8px;padding-top:16px;display:flex;flex-direction:column;gap:11px}
@@ -907,7 +911,9 @@
       var meta = it.t === "poster" ? "كاستم · " + itemQtyText(it) : itemQtyText(it);
       return '<div class="line">' +
         '<div class="l"><b>' + label + '</b><span>' + meta + '</span>' +
-          '<button class="x" type="button" data-rm="' + i + '">شيل</button></div>' +
+          '<button class="x" type="button" data-rm="' + i + '" aria-label="شيل من السلة" title="شيل من السلة">' +
+            '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>' +
+            '<span>شيل من السلة</span></button></div>' +
         '<div class="r">' +
           '<div class="q"><button type="button" data-m="' + i + '" data-d="-1" aria-label="قلل">−</button>' +
             '<span>' + it.q + '</span>' +
@@ -1069,37 +1075,46 @@
   fRegion.addEventListener("change", function(){ bad(this, false); setRegion(this.value); coSum.innerHTML = summaryHTML(); });
 
   function frameInputs(){ return [].slice.call(document.querySelectorAll("#fUploadList input[type=file]")); }
-  function frameSlots(){
+  function slotKey(it, k){ return (it.t === "poster" ? "poster:" + it.id : "item:" + it.id) + "#" + k; }
+  function renderUploads(){
+    var wrap = document.getElementById("fUploadWrap"), list = document.getElementById("fUploadList");
+    if (!wrap || !list) return;
     var slots = [];
     cart.forEach(function(it){
       if (it.t !== "poster") return;
       var label = itemLabel(it);
-      for (var k = 1; k <= it.q; k++) slots.push(label + (it.q > 1 ? " · " + k : ""));
+      for (var k = 1; k <= it.q; k++) slots.push({key: slotKey(it, k), label: label + (it.q > 1 ? " · " + k : "")});
     });
-    return slots;
-  }
-  function renderUploads(){
-    var wrap = document.getElementById("fUploadWrap"), list = document.getElementById("fUploadList");
-    if (!wrap || !list) return;
-    var slots = frameSlots(), sig = slots.join("|");
-    if (wrap.getAttribute("data-sig") !== sig){
-      wrap.setAttribute("data-sig", sig);
-      list.innerHTML = slots.map(function(name, i){
-        var id = "fFile" + i;
-        return '<div class="f upload"><label for="' + id + '">' + name + '</label>' +
-          '<input id="' + id + '" name="attachment' + (i + 1) + '" type="file" accept="image/*">' +
-          '<span class="err">لازم ترفع صورة الفريم ده.</span></div>';
-      }).join("");
-      wrap.classList.remove("bad");
-      list.querySelectorAll("input[type=file]").forEach(function(inp){
+    var existing = {};
+    [].slice.call(list.children).forEach(function(node){ existing[node.getAttribute("data-key")] = node; });
+    slots.forEach(function(slot, i){
+      var node = existing[slot.key];
+      if (node){
+        node.querySelector("label").textContent = slot.label;
+        delete existing[slot.key];
+      } else {
+        node = document.createElement("div");
+        node.className = "f upload";
+        node.setAttribute("data-key", slot.key);
+        node.innerHTML = '<label></label><input name="attachment' + (i + 1) + '" type="file" accept="image/*">' +
+          '<span class="err">لازم ترفع صورة الفريم ده.</span>';
+        node.querySelector("label").textContent = slot.label;
+        var inp = node.querySelector("input");
+        inp.id = "fFile-" + slot.key.replace(/[^a-z0-9]/gi, "");
+        node.querySelector("label").setAttribute("for", inp.id);
         inp.addEventListener("change", function(){
-          inp.parentNode.classList.remove("bad");
+          node.classList.remove("bad");
           var all = frameInputs().every(function(x){ return x.files && x.files.length; });
           if (all) wrap.classList.remove("bad");
         });
-      });
-    }
+      }
+      list.appendChild(node);
+    });
+    Object.keys(existing).forEach(function(k){ var n = existing[k]; if (n.parentNode) n.parentNode.removeChild(n); });
+    // keep field names unique and in order
+    frameInputs().forEach(function(inp, i){ inp.name = "attachment" + (i + 1); });
     wrap.hidden = !slots.length;
+    if (!slots.length) wrap.classList.remove("bad");
   }
   function fErr(msg){
     var wrap = document.getElementById("fUploadWrap");
@@ -1209,6 +1224,7 @@
   }
   document.getElementById("orderForm").addEventListener("submit", function(e){
     e.preventDefault();
+    if (!cart.length){ closeCheckout(); return; }
     if (!validate()) return;
     var o = orderPayload();
     var btn = document.getElementById("placeOrder");
