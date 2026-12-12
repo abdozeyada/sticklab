@@ -68,10 +68,27 @@
     {id:"pf-car-ferrari", cat:"cars", ar:"فيراري · كولاج", en:"Ferrari Collage", img:"assets/img/pf-car-ferrari.jpg", alt:"بوستر فيراري بكولاج صور العربية"},
     {id:"pf-car-911", cat:"cars", ar:"بورش 911 تيربو S", en:"Porsche 911 Turbo S", img:"assets/img/pf-car-911.jpg", alt:"بوستر بورش 911 تيربو S"},
     {id:"pf-car-m3", cat:"cars", ar:"بي إم دبليو M3 E30", en:"BMW M3 E30", img:"assets/img/pf-car-m3.jpg", alt:"بوستر بي إم دبليو M3 E30 بخطوط M"},
-    {id:"pf-art-1", cat:"art", ar:"كولاج · أبيض وأسود", en:"Monochrome Collage", img:"assets/img/pf-art-1.jpg", alt:"بوستر كولاج أبيض وأسود بإيدين ووجوه"},
-    {id:"pf-art-2", cat:"art", ar:"Think Less Do More", en:"Think Less Do More", img:"assets/img/pf-art-2.jpg", alt:"بوستر تايبوجرافي Think Less Do More"},
-    {id:"pf-art-3", cat:"art", ar:"دوبامين", en:"Dopamine", img:"assets/img/pf-art-3.jpg", alt:"بوستر دوبامين بعين ومخ وأقراص وموزة"},
-    {id:"pf-art-4", cat:"art", ar:"أقنعة", en:"Masks", img:"assets/img/pf-art-4.jpg", alt:"بوستر سريالي لشخص واقف حواليه أقنعة طايرة"}
+    {id:"pf-art-1", cat:"mood", ar:"كولاج · أبيض وأسود", en:"Monochrome Collage", img:"assets/img/pf-art-1.jpg", alt:"بوستر كولاج أبيض وأسود بإيدين ووجوه"},
+    {id:"pf-art-2", cat:"mood", ar:"Think Less Do More", en:"Think Less Do More", img:"assets/img/pf-art-2.jpg", alt:"بوستر تايبوجرافي Think Less Do More"},
+    {id:"pf-art-3", cat:"mood", ar:"دوبامين", en:"Dopamine", img:"assets/img/pf-art-3.jpg", alt:"بوستر دوبامين بعين ومخ وأقراص وموزة"},
+    {id:"pf-art-4", cat:"mood", ar:"أقنعة", en:"Masks", img:"assets/img/pf-art-4.jpg", alt:"بوستر سريالي لشخص واقف حواليه أقنعة طايرة"},
+    {id:"pf-mov-1", cat:"movies", ar:"إنترستيلار", en:"Interstellar", img:"assets/img/pf-mov-1.jpg", alt:"بوستر إنترستيلار برائد فضاء وكوكب"},
+    {id:"pf-mov-2", cat:"movies", ar:"بيكي بلایندرز", en:"Peaky Blinders", img:"assets/img/pf-mov-2.jpg", alt:"بوستر بيكي بلایندرز بتصميم جرايد WHAT IF IT WORKS"},
+    {id:"pf-mov-3", cat:"movies", ar:"فايت كلوب", en:"Fight Club", img:"assets/img/pf-mov-3.jpg", alt:"بوستر فايت كلوب ببراد بيت ودواير حمرا"},
+    {id:"pf-mov-4", cat:"movies", ar:"إنسبشن", en:"Inception", img:"assets/img/pf-mov-4.jpg", alt:"بوستر إنسبشن بالدولاب الداير"},
+    {id:"pf-mov-5", cat:"movies", ar:"هجوم العمالقة · إرين", en:"Attack on Titan", img:"assets/img/pf-mov-5.jpg", alt:"بوستر هجوم العمالقة بإرين على خلفية سودة"},
+    {id:"pf-mov-6", cat:"movies", ar:"صراع العروش · جون سنو", en:"Game of Thrones", img:"assets/img/pf-mov-6.jpg", alt:"بوستر صراع العروش بجون سنو"},
+    {id:"pf-mov-7", cat:"movies", ar:"فايت كلوب · تصميم ممزق", en:"Fight Club 1999", img:"assets/img/pf-mov-7.jpg", alt:"بوستر فايت كلوب بتصميم ورق ممزق"},
+    {id:"pf-mov-8", cat:"movies", ar:"صراع العروش · الشجرة الحمرا", en:"Game of Thrones", img:"assets/img/pf-mov-8.jpg", alt:"بوستر صراع العروش بالشجرة الحمرا والذيب"},
+    {id:"pf-mov-9", cat:"movies", ar:"بريكنج باد", en:"Breaking Bad", img:"assets/img/pf-mov-9.jpg", alt:"بوستر بريكنج باد I AM THE DANGER"},
+    {id:"pf-mov-10", cat:"movies", ar:"ذا بويز", en:"The Boys", img:"assets/img/pf-mov-10.jpg", alt:"بوستر ذا بويز بالعلم الأمريكاني"},
+    {id:"pf-mov-11", cat:"movies", ar:"فايت كلوب · تعريض مزدوج", en:"Fight Club", img:"assets/img/pf-mov-11.jpg", alt:"بوستر فايت كلوب بتعريض مزدوج"},
+    {id:"pf-pink-1", cat:"pink", ar:"قمر بمبي", en:"Pink Moon", img:"assets/img/pf-pink-1.jpg", alt:"بوستر قمر بمبي على خلفية سودة"},
+    {id:"pf-pink-2", cat:"pink", ar:"Life is better in pink", en:"Life Is Better In Pink", img:"assets/img/pf-pink-2.jpg", alt:"بوستر Life is better in pink بالكرز"},
+    {id:"pf-pink-3", cat:"pink", ar:"سوبر جيرل", en:"Supergirl", img:"assets/img/pf-pink-3.jpg", alt:"بوستر سوبر جيرل على خلفية بمبي"},
+    {id:"pf-pink-4", cat:"pink", ar:"Saturn", en:"Life's Better On Saturn", img:"assets/img/pf-pink-4.jpg", alt:"بوستر Life's better on Saturn بكوكب بمبي"},
+    {id:"pf-pink-5", cat:"pink", ar:"Pretty Girl Ave.", en:"Pretty Girl Ave.", img:"assets/img/pf-pink-5.jpg", alt:"بوستر لافتة Pretty Girl Ave على خلفية بمبي"},
+    {id:"pf-pink-6", cat:"pink", ar:"LILY", en:"Lily", img:"assets/img/pf-pink-6.jpg", alt:"بوستر تحريري بزهرة ليللي على خلفية بمبي"}
   ];
   var SETS = [
     {id:"set-barca", cat:"football", ar:"طقم برشلونة · 3 تصميمات", en:"Barcelona Set", ids:["pf-barca-1","pf-barca-2","pf-barca-3"], off:0.10, img:"assets/img/pf-barca-2.jpg", alt:"طقم 3 بوسترات برشلونة"},
@@ -80,10 +97,34 @@
   function setPrice(st, size, q){ return Math.round(READY_PRICE[size] * st.ids.length * (1 - st.off)) * (q || 1); }
   function setFull(st, size, q){ return READY_PRICE[size] * st.ids.length * (q || 1); }
   var READY_CATS = [
-    {id:"football", ar:"كورة", en:"Football", note:"10 تصميمات · من 220 ج.م"},
-    {id:"cars", ar:"عربيات", en:"Cars", note:"6 تصميمات · من 220 ج.م"},
-    {id:"art", ar:"بوسترات فنية", en:"Art Posters", note:"4 تصميمات · من 220 ج.م"}
+    {id:"football", name:"FOOTBALL", ar:"كورة", cover:"assets/img/pf-barca-1.jpg"},
+    {id:"cars", name:"SUPER CARS", ar:"عربيات", cover:"assets/img/pf-car-amg.jpg"},
+    {id:"mood", name:"MOOD", ar:"فنية", cover:"assets/img/pf-art-2.jpg"},
+    {id:"movies", name:"MOVIES & SERIES", ar:"أفلام ومسلسلات", cover:"assets/img/pf-mov-1.jpg"},
+    {id:"pink", name:"PINK", ar:"بينك", cover:"assets/img/pf-pink-2.jpg"}
   ];
+  function catRank(id){ var k = 0; READY_CATS.forEach(function(c,i){ if (c.id === id) k = i; }); return k; }
+  function buildColls(host, withCustom){
+    if (!host) return;
+    host.innerHTML = "";
+    READY_CATS.forEach(function(c){
+      var n = READY.filter(function(r){ return r.cat === c.id; }).length;
+      var a = document.createElement("a");
+      a.className = "coll";
+      a.href = "/sticklab/pc/" + c.id + "/";
+      a.innerHTML = '<img src="' + imgSrc(c.cover) + '" alt="بوسترات ' + c.ar + '" loading="lazy">' +
+        '<span class="coll-b"><b>' + c.name + '</b><i>' + n + ' تصميم · من ' + READY_PRICE.s20 + ' ' + CUR + '</i></span>';
+      host.appendChild(a);
+    });
+    if (withCustom){
+      var a2 = document.createElement("a");
+      a2.className = "coll coll--wide";
+      a2.href = "/sticklab/frames/";
+      a2.innerHTML = '<img src="' + imgSrc(POSTERS[0].img) + '" alt="فريم بصورتك" loading="lazy">' +
+        '<span class="coll-b"><b>فريم بصورتك</b><i>ارفع صورتك · 20×30 بـ ' + POSTERS[0].price + ' ج.م و30×40 بـ ' + POSTERS[1].price + ' ج.م</i></span>';
+      host.appendChild(a2);
+    }
+  }
   POSTERS[1].ar = POSTERS[1].ar.replace("%s", "\u206630×40\u2069");
 
   var ALL = {};
@@ -310,7 +351,7 @@
   function readyCard(r, href){
     var el = document.createElement("article");
     el.className = "card reveal";
-    el.setAttribute("data-search", (r.ar + " " + r.en + " بوستر " + (r.cat === "football" ? "كورة" : "عربيات")).toLowerCase());
+    el.setAttribute("data-search", (r.ar + " " + r.en + " بوستر " + ({football:"كورة", cars:"عربيات", mood:"فني موود", movies:"افلام مسلسلات فيلم", pink:"بينك بمبي وردي"}[(r.cat)] || "")).toLowerCase());
     if (href) el.setAttribute("data-href", href);
     el.innerHTML =
       '<div class="media"><img src="' + imgSrc(r.img) + '" alt="' + r.alt + '" loading="lazy"><span class="tag">تصميم جاهز</span>' +
@@ -675,6 +716,7 @@
       var stx = document.getElementById("stickers"); if (stx) stx.hidden = true;
       var rs = document.getElementById("readySec"); if (rs) rs.hidden = true;
       var cats = document.getElementById("catLinks"); if (cats) cats.hidden = true;
+      var cwp = document.getElementById("collWrap"); if (cwp) cwp.hidden = true;
       setHeader("READY POSTER", rr.en, READY_DESC);
     } else if (SINGLE.t === "sticker" && ALL["sticker:" + SINGLE.id]){
       var sc = ALL["sticker:" + SINGLE.id];
@@ -743,12 +785,14 @@
     var sv = document.getElementById("stickers"); if (sv) sv.hidden = true;
     var rsec = document.getElementById("readySec"); if (rsec) rsec.hidden = true;
     var chc = document.getElementById("framesChooser"); if (chc) chc.hidden = true;
+    var cwc = document.getElementById("collWrap"); if (cwc) cwc.hidden = true;
     var sh = document.querySelector("#frames .sec-h");
     if (sh){
       var num = sh.querySelector(".num"); if (num) num.textContent = "READY POSTERS";
       var h2 = sh.querySelector("h2");
-      if (h2){ var hh = document.createElement("h1"); hh.className = h2.className; hh.textContent = "بوسترات " + CAT.ar; h2.replaceWith(hh); }
-      var pp = sh.querySelector("p"); if (pp) pp.textContent = READY_DESC;
+      if (h2){ var hh = document.createElement("h1"); hh.className = h2.className; hh.textContent = CAT.name; h2.replaceWith(hh); }
+      var pp = sh.querySelector("p");
+      if (pp) pp.textContent = "بوسترات " + CAT.ar + " بتصميمات جاهزة، من غير ما ترفع صورة. 20×30 بـ " + READY_PRICE.s20 + " ج.م و30×40 بـ " + READY_PRICE.s30 + " ج.م، مطبوعة ومركبة في برواز خشب، والشحن لكل محافظات مصر.";
     }
     var wrap = document.querySelector("#frames .wrap") || document.querySelector("#frames");
     if (wrap && !document.querySelector(".backlink")){
@@ -768,6 +812,7 @@
     document.querySelectorAll(".view").forEach(function(v){ v.classList.toggle("on", v.id === "frames"); });
     var sv2 = document.getElementById("stickers"); if (sv2) sv2.hidden = true;
     var ch2 = document.getElementById("framesChooser"); if (ch2) ch2.hidden = true;
+    var cw2 = document.getElementById("collWrap"); if (cw2) cw2.hidden = true;
     var sh2 = document.querySelector("#frames .sec-h");
     var wrap2 = document.querySelector("#frames .wrap") || document.querySelector("#frames");
     if (wrap2 && !document.querySelector(".backlink")){
@@ -795,16 +840,11 @@
       var gpc = document.getElementById("gridPosters"); if (gpc) gpc.hidden = true;
       setFramesHead("READY POSTERS", "بوسترات بتصميمات جاهزة", READY_DESC);
       var clr = document.getElementById("catLinks");
-      if (clr){
-        READY_CATS.forEach(function(c){
-          var a2 = document.createElement("a");
-          a2.className = "cat-link"; a2.href = "/sticklab/pc/" + c.id + "/";
-          a2.innerHTML = '<b>' + c.ar + '</b><span>' + c.note + '</span>';
-          clr.appendChild(a2);
-        });
-      }
+      if (clr) clr.className = "coll-grid";
+      buildColls(clr, false);
       var grr = document.getElementById("gridReady");
-      if (grr) READY.forEach(function(r){ grr.appendChild(readyCard(r, productHref(r.id))); });
+      if (grr) READY.slice().sort(function(a,b){ return catRank(a.cat) - catRank(b.cat); })
+        .forEach(function(r){ grr.appendChild(readyCard(r, productHref(r.id))); });
       var ctaR = document.createElement("div");
       ctaR.className = "cat-cta";
       ctaR.innerHTML = '<p>عايز صورتك أنت على البوستر؟</p><a class="btn solid" href="/sticklab/frames/">اعمل فريم بتصميمك · من ' + POSTERS[0].price + ' ' + CUR + '</a>';
@@ -813,8 +853,12 @@
     }
   } else {
     STICKERS.forEach(function(c){ gs.appendChild(stickerCard(c, productHref(c.id))); });
-    var chooser = document.getElementById("framesChooser");
-    if (chooser){ chooser.hidden = false; gp.hidden = true; var rsx = document.getElementById("readySec"); if (rsx) rsx.hidden = true; }
+    gp.hidden = true;
+    var rsx = document.getElementById("readySec"); if (rsx) rsx.hidden = true;
+    var cw = document.getElementById("collWrap"); if (cw) cw.hidden = false;
+    buildColls(document.getElementById("collGrid"), true);
+    var cn = document.getElementById("collNote");
+    if (cn) cn.innerHTML = '<a href="/sticklab/ready/">شوف كل التصميمات الجاهزة · ' + READY.length + ' تصميم →</a>';
   }
 
   /* ---------- search ---------- */
