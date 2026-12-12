@@ -80,7 +80,7 @@
   SETS.forEach(function(st){ ALL["set:" + st.id] = st; });
 
   var region = null;
-  function money(n){ return n + " " + CUR; }
+  function money(n){ return Math.round(n) + " " + CUR; }
   function productHref(id){ return "/sticklab/p/" + id + "/"; }
   function imgSrc(src){ return (SINGLE || PAGE || window.SL_CAT) ? "/sticklab/" + src : src; }
 
@@ -115,10 +115,12 @@
     return size.price * q;
   }
   function itemPrice(it){
-    if (it.t === "sticker") return sizeTotal(sizeById[it.s], it.q);
-    if (it.t === "ready") return READY_PRICE[it.s === "s30" ? "s30" : "s20"] * it.q;
-    if (it.t === "set") return setPrice(ALL["set:" + it.id], it.s === "s30" ? "s30" : "s20", it.q);
-    return ALL["poster:" + it.id].price * it.q;
+    var v;
+    if (it.t === "sticker") v = sizeTotal(sizeById[it.s], it.q);
+    else if (it.t === "ready") v = READY_PRICE[it.s === "s30" ? "s30" : "s20"] * it.q;
+    else if (it.t === "set") v = setPrice(ALL["set:" + it.id], it.s === "s30" ? "s30" : "s20", it.q);
+    else v = ALL["poster:" + it.id].price * it.q;
+    return Math.round(v);
   }
   function itemLine(it){
     var label = itemLabel(it);
@@ -479,6 +481,9 @@
   var sumEl = document.getElementById("cartSum");
   var shipEl = document.getElementById("cartShip");
   var grandEl = document.getElementById("cartGrand");
+  var discRowEl = document.getElementById("cartDiscRow");
+  var discEl = document.getElementById("cartDisc");
+  var discCodeEl = document.getElementById("cartDiscCode");
   var linesEl = document.getElementById("cartLines");
   var imgNote = document.getElementById("imgNote");
 
@@ -527,12 +532,17 @@
     renderUploads();
     var coSumEl = document.getElementById("coSum");
     if (coSumEl) coSumEl.innerHTML = summaryHTML();
-    var sub = subtotal(), n = pieces();
+    var sub = subtotal(), n = pieces(), disc = discount(), fee = shipFee(), freeNow = freeShip();
     countEl.textContent = n ? (n + " قطعة في السلة") : "السلة فاضية";
     totalEl.textContent = money(sub);
     sumEl.textContent = money(sub);
-    shipEl.textContent = region ? money(region.fee) : "حسب المنطقة";
-    grandEl.textContent = money(sub + (region ? region.fee : 0));
+    shipEl.textContent = freeNow ? "مجاناً" : (region ? money(fee) : "حسب المنطقة");
+    if (discRowEl){
+      discRowEl.hidden = disc <= 0;
+      discEl.textContent = "− " + money(disc);
+      discCodeEl.textContent = couponCode;
+    }
+    grandEl.textContent = money(sub - disc + fee);
     imgNote.hidden = !cart.some(function(it){ return it.t === "poster"; });
     var startBtn = document.getElementById("startCheckout");
     if (startBtn){ startBtn.disabled = !cart.length; startBtn.setAttribute("aria-disabled", String(!cart.length)); }
@@ -876,11 +886,13 @@
     }
     return null;
   }
+  /* الخصم على المنتجات بس: الشحن مش داخل في الحساب، والناتج بيتقرب لأقرب جنيه */
   function discount(){
     if (!coupon) return 0;
     var sub = subtotal(), v = 0;
-    if (coupon.pct) v = Math.round(sub * coupon.pct / 100);
+    if (coupon.pct) v = sub * coupon.pct / 100;
     else if (coupon.amount) v = coupon.amount;
+    v = Math.round(v);
     return Math.max(0, Math.min(sub, v));
   }
   function freeShip(){ return subtotal() >= FREE_SHIP; }
@@ -1237,4 +1249,37 @@
   function onScroll(){ top.classList.toggle("stuck", window.scrollY > 24); }
   window.addEventListener("scroll", onScroll, {passive:true});
   onScroll();
+})();
+
+/* reviews carousel */
+(function(){
+  var box=document.getElementById('revs');
+  if(!box) return;
+  var cards=[].slice.call(box.children);
+  var dots=document.getElementById('revsDots');
+  cards.forEach(function(c,i){
+    c.setAttribute('draggable','false');
+    var im=c.querySelector('img'); if(im) im.setAttribute('draggable','false');
+    if(dots){
+      var b=document.createElement('button');
+      b.type='button'; b.className='revs-dot'; b.setAttribute('aria-label','مراجعة '+(i+1));
+      b.addEventListener('click',function(){ c.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'}); });
+      dots.appendChild(b);
+    }
+  });
+  function nearest(){
+    var mid=box.getBoundingClientRect().left+box.clientWidth/2, best=0, bd=1e9;
+    cards.forEach(function(c,i){
+      var r=c.getBoundingClientRect(), d=Math.abs(r.left+r.width/2-mid);
+      if(d<bd){bd=d;best=i;}
+    });
+    return best;
+  }
+  function sync(){
+    var i=nearest();
+    if(dots) [].forEach.call(dots.children,function(d,j){ d.classList.toggle('on',j===i); });
+  }
+  var t; box.addEventListener('scroll',function(){ clearTimeout(t); t=setTimeout(sync,60); },{passive:true});
+  window.addEventListener('resize',sync);
+  sync();
 })();
