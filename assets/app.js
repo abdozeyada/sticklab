@@ -157,12 +157,12 @@
       return s.per ? ("ستيكرات " + c.en) : ("ستيكرات " + c.en + " · " + s.ar);
     }
     if (it.t === "ready"){
-      return "بوستر " + ALL["ready:" + it.id].ar + " · " + (it.s === "s30" ? "30×40" : "20×30");
+      return "بوستر " + ALL["ready:" + it.id].ar + " · " + (it.s === "s30" ? "30×40" : "20×30") + " · إطار " + (it.c === "white" ? "أبيض" : "أسود");
     }
     if (it.t === "set"){
       return ALL["set:" + it.id].ar + " · " + (it.s === "s30" ? "30×40" : "20×30");
     }
-    return ALL["poster:" + it.id].ar;
+    return ALL["poster:" + it.id].ar + " · إطار " + (it.c === "white" ? "أبيض" : "أسود");
   }
   function itemQtyText(it){
     if (it.t === "poster" || it.t === "ready" || it.t === "set") return "الكمية " + it.q;
@@ -314,6 +314,11 @@
         '<div class="name"><h3>' + p.ar + '</h3><p class="en">' + p.en + '</p></div>' +
         '<div class="price">' + p.price + ' ' + CUR + '</div>' +
         '<p class="note"><b>بتصميمك أنت.</b> طباعة ديجيتال بأعلى دقة على ورق Premium بيستحمل الخدش، وبرواز خشب نضيف بتشطيب بسيط. بترفع صورتك في نافذة الطلب.</p>' +
+        '<div class="colors" role="group" aria-label="لون الفريم">' +
+          '<span class="clabel">اللون</span>' +
+          '<button type="button" data-color="black" aria-pressed="true"><i class="sw sw-b"></i>أسود</button>' +
+          '<button type="button" data-color="white" aria-pressed="false"><i class="sw sw-w"></i>أبيض</button>' +
+        '</div>' +
         '<div class="qty">' +
           '<button type="button" data-d="-1" aria-label="قلل الكمية">−</button>' +
           '<span class="val" data-qty>1</span>' +
@@ -326,10 +331,10 @@
         '</div>' +
       '</div>';
 
-    var q = 1;
+    var q = 1, color = "black";
     var qtyEl = el.querySelector("[data-qty]");
     var totEl = el.querySelector("[data-tot]");
-    function item(){ return {t:"poster", id:p.id, q:q}; }
+    function item(){ return {t:"poster", id:p.id, q:q, c:color}; }
     function paint(){
       qtyEl.textContent = q;
       totEl.textContent = money(p.price * q);
@@ -338,6 +343,14 @@
       b.addEventListener("click", function(){
         q = Math.max(1, q + parseInt(b.getAttribute("data-d"), 10));
         paint();
+      });
+    });
+    el.querySelectorAll("[data-color]").forEach(function(b){
+      b.addEventListener("click", function(){
+        color = b.getAttribute("data-color");
+        el.querySelectorAll("[data-color]").forEach(function(x){
+          x.setAttribute("aria-pressed", String(x === b));
+        });
       });
     });
     el.querySelector("[data-add]").addEventListener("click", function(){ addToCart(item()); });
@@ -368,6 +381,11 @@
           '<button type="button" data-rsize="s20" aria-pressed="true"><b>20×30</b>' + READY_PRICE.s20 + ' ج.م</button>' +
           '<button type="button" data-rsize="s30" aria-pressed="false"><b>30×40</b>' + READY_PRICE.s30 + ' ج.م</button>' +
         '</div>' +
+        '<div class="colors" role="group" aria-label="لون الفريم">' +
+          '<span class="clabel">اللون</span>' +
+          '<button type="button" data-color="black" aria-pressed="true"><i class="sw sw-b"></i>أسود</button>' +
+          '<button type="button" data-color="white" aria-pressed="false"><i class="sw sw-w"></i>أبيض</button>' +
+        '</div>' +
         '<p class="rand-card">بوستر مطبوع وراكب في برواز خشب، جاهز للتعليق.</p>' +
         '<div class="qty">' +
           '<button type="button" data-d="-1" aria-label="قلل الكمية">−</button>' +
@@ -381,10 +399,10 @@
         '</div>' +
       '</div>';
 
-    var size = "s20", q = 1;
+    var size = "s20", q = 1, color = "black";
     var qtyEl = el.querySelector("[data-qty]");
     var totEl = el.querySelector("[data-tot]");
-    function item(){ return {t:"ready", id:r.id, s:size, q:q}; }
+    function item(){ return {t:"ready", id:r.id, s:size, q:q, c:color}; }
     function paint(){
       qtyEl.textContent = q;
       totEl.textContent = money(READY_PRICE[size] * q);
@@ -394,6 +412,14 @@
     }
     el.querySelectorAll("[data-rsize]").forEach(function(b){
       b.addEventListener("click", function(){ size = b.getAttribute("data-rsize"); paint(); });
+    });
+    el.querySelectorAll("[data-color]").forEach(function(b){
+      b.addEventListener("click", function(){
+        color = b.getAttribute("data-color");
+        el.querySelectorAll("[data-color]").forEach(function(x){
+          x.setAttribute("aria-pressed", String(x === b));
+        });
+      });
     });
     el.querySelectorAll("[data-d]").forEach(function(b){
       b.addEventListener("click", function(){
@@ -572,7 +598,7 @@
   function addToCart(it){
     var k = key(it);
     var found = cart.filter(function(x){ return key(x) === k; })[0];
-    if (found) found.q += it.q; else cart.push({t:it.t, id:it.id, s:it.s, q:it.q});
+    if (found) found.q += it.q; else cart.push({t:it.t, id:it.id, s:it.s, q:it.q, c:it.c || "black"});
     repaintAll();
     bar.classList.add("on");
     bar.setAttribute("aria-hidden", "false");
@@ -583,7 +609,7 @@
   function saveCart(){
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify({
-        cart: cart.map(function(it){ return {t: it.t, id: it.id, s: it.s, q: it.q}; }),
+        cart: cart.map(function(it){ return {t: it.t, id: it.id, s: it.s, q: it.q, c: it.c || "black"}; }),
         region: region ? region.id : ""
       }));
     } catch (e) {}
@@ -602,7 +628,7 @@
         if (it.t === "set") return !!ALL["set:" + it.id];
         return false;
       }).map(function(it){
-        return {t: it.t, id: it.id, s: it.s, q: Math.max(1, parseInt(it.q, 10) || 1)};
+        return {t: it.t, id: it.id, s: it.s, q: Math.max(1, parseInt(it.q, 10) || 1), c: it.c === "white" ? "white" : "black"};
       });
       if (clean.length) cart = clean;
       return data.region && REGIONS.filter(function(r){ return r.id === data.region; })[0] ? data.region : "";
@@ -1310,7 +1336,9 @@
       region: region ? region.ar : "",
       shipping: shipFee(),
       freeShipping: freeShip(),
-      items: cart.map(function(it){ return { item: itemLabel(it), qty: it.q, desc: itemLabel(it) + " · " + itemQtyText(it), price: itemPrice(it), url: itemUrl(it) }; }),
+      colors: cart.filter(function(it){ return it.t === "ready" || it.t === "poster"; })
+        .map(function(it){ return itemLabel(it); }).join(" | "),
+      items: cart.map(function(it){ return { item: itemLabel(it), qty: it.q, desc: itemLabel(it) + " · " + itemQtyText(it), price: itemPrice(it), url: itemUrl(it), color: (it.t === "ready" || it.t === "poster") ? (it.c === "white" ? "أبيض" : "أسود") : "" }; }),
       coupon: couponCode,
       discount: discount(),
       subtotal: subtotal(),
@@ -1403,6 +1431,7 @@
       "المنطقة": o.region,
       "العنوان": o.address,
       "المنتجات": o.items.map(function(i){ return i.desc; }).join(" | "),
+      "لون الفريم": o.colors || "أسود",
       "المنتجات (ج.م)": o.subtotal,
       "الشحن (ج.م)": o.shipping,
       "كود الخصم": o.coupon || "-",
