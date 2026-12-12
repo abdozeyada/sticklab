@@ -1,0 +1,852 @@
+(function(){
+  "use strict";
+  var SINGLE = window.SL_SINGLE || null;
+  var WA = "201125874109";
+  var CUR = "ج.م";
+
+  var REGIONS = [
+    {id:"delta", ar:"القاهرة والجيزة والدلتا والإسكندرية والزقازيق", fee:100},
+    {id:"canal", ar:"مدن القناة", fee:125},
+    {id:"north", ar:"شمال الصعيد", fee:140},
+    {id:"south", ar:"جنوب الصعيد", fee:165}
+  ];
+
+  /* أحجام باكدجات الستيكرات */
+  var SIZES = [
+    {id:"s5", ar:"باكدج 5 ستيكرات", short:"5", price:35, min:1},
+    {id:"s10", ar:"باكدج 10 ستيكرات", short:"10", price:65, min:1},
+    {id:"s15", ar:"باكدج 15 ستيكرة", short:"15", price:100, min:1},
+    {id:"smore", ar:"أكتر من 15 ستيكرة", short:"+15", price:5, min:16, per:true}
+  ];
+  var sizeById = {};
+  SIZES.forEach(function(s){ sizeById[s.id] = s; });
+
+  /* المجموعات: الصورة في assets/img */
+  var STICKERS = [
+    {id:"aot",   en:"Attack on Titan", ar:"أتاك أون تايتن", img:"assets/img/pack-aot.jpg?v=2", alt:"شيت ستيكرات Attack on Titan"},
+    {id:"bb",    en:"Breaking Bad",    ar:"بريكنج باد",    img:"assets/img/pack-breakingbad.jpg?v=2", alt:"شيت ستيكرات Breaking Bad"},
+    {id:"eng",   en:"Engineer",        ar:"إنجينير",        img:"assets/img/pack-engineer.jpg?v=2", alt:"شيت ستيكرات Engineer"},
+    {id:"dent",  en:"Dentist",         ar:"دينتيست",        img:"assets/img/pack-dentist.jpg?v=2", alt:"شيت ستيكرات Dentist"},
+    {id:"eg",    en:"Egypt",           ar:"مصر",            img:"assets/img/pack-egypt.jpg?v=2", alt:"شيت ستيكرات Egypt"},
+    {id:"memes", en:"Memes",           ar:"ميمز",           img:"assets/img/pack-memes.jpg?v=2", alt:"شيت ستيكرات Memes"},
+    {id:"rap",   en:"Rappers",         ar:"راب",            img:"assets/img/pack-rappers.jpg?v=2", alt:"شيت ستيكرات Rappers"},
+    {id:"val",   en:"Valorant",        ar:"فالورانت",       img:"assets/img/pack-valorant.jpg?v=2", alt:"شيت ستيكرات Valorant"},
+    {id:"gym",   en:"Gym",             ar:"جيم",            img:"assets/img/pack-gym.jpg?v=2", alt:"شيت ستيكرات Gym"},
+    {id:"pharm", en:"Pharmacist",      ar:"صيدلي",          img:"assets/img/pack-pharmacist.jpg?v=2", alt:"شيت ستيكرات Pharmacist"},
+    {id:"pink",  en:"Pink",            ar:"بينك",           img:"assets/img/pack-pink.jpg?v=2", alt:"شيت ستيكرات Pink"},
+    {id:"rma",   en:"Real Madrid",     ar:"ريال مدريد",     img:"assets/img/pack-realmadrid.jpg?v=2", alt:"شيت ستيكرات Real Madrid"},
+    {id:"doc",   en:"Doctor",          ar:"دكتور",          img:"assets/img/pack-doctor.jpg?v=2", alt:"شيت ستيكرات Doctor"},
+    {id:"barca", en:"Barcelona",       ar:"برشلونة",        img:"assets/img/pack-barcelona.jpg?v=2", alt:"شيت ستيكرات Barcelona"}
+  ];
+
+  var POSTERS = [
+    {id:"p2030f", ar:"فريم %s", en:"20 x 30 cm", price:250, min:1, custom:true,
+     img:"assets/img/frame-2030.jpg", alt:"فريم 20×30 ببوستر مكتوب عليه Design your frame"},
+    {id:"p3040f", ar:"فريم %s", en:"30 x 40 cm", price:350, min:1, custom:true,
+     img:"assets/img/frame-3040.jpg", alt:"فريم 30×40 ببوستر مكتوب عليه Design your frame"}
+  ];
+  POSTERS[0].ar = POSTERS[0].ar.replace("%s", "\u206620×30\u2069");
+  POSTERS[1].ar = POSTERS[1].ar.replace("%s", "\u206630×40\u2069");
+
+  var ALL = {};
+  STICKERS.forEach(function(c){ ALL["sticker:" + c.id] = c; });
+  POSTERS.forEach(function(p){ ALL["poster:" + p.id] = p; });
+
+  var region = null;
+  function money(n){ return n + " " + CUR; }
+  function productHref(id){ return "/sticklab/p/" + id + "/"; }
+  function imgSrc(src){ return SINGLE ? "/sticklab/" + src : src; }
+
+  /* ---------- marquee ---------- */
+  var words = ["Attack on Titan", "Breaking Bad", "Valorant", "Real Madrid", "Barcelona", "Memes", "Rappers", "Gym", "Egypt", "بوسترات ببرواز"];
+  var mq = document.getElementById("mq"), chunk = "";
+  words.forEach(function(w){ chunk += '<span>' + w + ' <b>✦</b></span>'; });
+  mq.innerHTML = chunk + chunk;
+
+  /* ---------- order text ---------- */
+  function itemLabel(it){
+    if (it.t === "sticker"){
+      var c = ALL["sticker:" + it.id], s = sizeById[it.s];
+      return s.per ? ("ستيكرات " + c.en) : ("ستيكرات " + c.en + " · " + s.ar);
+    }
+    return ALL["poster:" + it.id].ar;
+  }
+  function itemQtyText(it){
+    if (it.t === "poster") return "الكمية " + it.q;
+    var s = sizeById[it.s];
+    if (s.per) return it.q + " ستيكرة = " + sizeById.s15.price + " + " + (s.price * Math.max(0, it.q - 15));
+    return it.q + " باكدج";
+  }
+  function sizeTotal(size, q){
+    if (size.per) return sizeById.s15.price + size.price * Math.max(0, q - 15);
+    return size.price * q;
+  }
+  function itemPrice(it){
+    if (it.t === "sticker") return sizeTotal(sizeById[it.s], it.q);
+    return ALL["poster:" + it.id].price * it.q;
+  }
+  function itemLine(it){
+    var label = itemLabel(it);
+    var kind = it.t === "poster" ? " (كاستم بتصميمك)" : "";
+    return "• " + label + kind + " · " + itemQtyText(it) + " = " + itemPrice(it) + " " + CUR;
+  }
+  function waLink(items, intro){
+    var lines = [intro], sub = 0, poster = false;
+    items.forEach(function(it){
+      lines.push(itemLine(it));
+      sub += itemPrice(it);
+      if (it.t === "poster") poster = true;
+    });
+    lines.push("");
+    lines.push("إجمالي المنتجات: " + money(sub));
+    if (poster) lines.push("البوستر كاستم: هبعت الصورة المطلوبة على نفس الشات بعد الرسالة دي.");
+    if (region){
+      lines.push("الشحن: " + money(region.fee) + " (" + region.ar + ")");
+      lines.push("الإجمالي مع الشحن: " + money(sub + region.fee));
+    } else {
+      lines.push("الشحن: حسب المنطقة (هحدد منطقتي معاك)");
+    }
+    return "https://wa.me/" + WA + "?text=" + encodeURIComponent(lines.join("\n"));
+  }
+  var INTRO_ONE = "أهلاً ستيك لاب، عايز أطلب:";
+  var INTRO_CART = "أهلاً ستيك لاب، عايز أطلب الأوردر ده:";
+
+  /* ---------- sticker card ---------- */
+  function stickerCard(c, href){
+    var el = document.createElement("article");
+    el.className = "card reveal";
+    el.setAttribute("data-search", (c.en + " " + c.ar + " ستيكرات").toLowerCase());
+    if (href) el.setAttribute("data-href", href);
+    el.innerHTML =
+      '<div class="media"><img src="' + imgSrc(c.img) + '" alt="' + c.alt + '" loading="lazy">' +
+        '<button class="zoom" type="button" aria-label="كبّر صورة الشيت">⤢</button></div>' +
+      '<div class="body">' +
+        '<div class="name"><h3 class="serif">' + c.en + '</h3><p class="ar">ستيكرات ' + c.ar + '</p></div>' +
+        '<div class="sizes" role="group" aria-label="حجم الباكدج">' +
+          SIZES.map(function(s){
+            return '<button type="button" data-size="' + s.id + '" aria-pressed="false"><b>' + s.short +
+              '</b>' + s.price + (s.per ? ' ج.م للزيادة' : ' ج.م') + '</button>';
+          }).join('') +
+        '</div>' +
+        '<p class="rand-card">الستيكرات عشوائية من المجموعة.</p>' +
+        '<div class="qty">' +
+          '<button type="button" data-d="-1" aria-label="قلل الكمية">−</button>' +
+          '<span class="val" data-qty>1</span>' +
+          '<input class="qin" data-qin type="number" min="16" step="1" inputmode="numeric" aria-label="عدد الستيكرات" hidden>' +
+          '<button type="button" data-d="1" aria-label="زود الكمية">+</button>' +
+          '<span class="tot" data-tot></span>' +
+        '</div>' +
+        '<p class="calc" data-calc></p>' +
+        '<div class="acts2">' +
+          '<button class="btn solid sm" type="button" data-buy>اطلب دلوقتي</button>' +
+          '<button class="add" type="button" data-add>ضيف للسلة</button>' +
+        '</div>' +
+      '</div>';
+
+    var size = SIZES[0], q = size.min;
+    var qtyEl = el.querySelector("[data-qty]");
+    var qin = el.querySelector("[data-qin]");
+    var calcEl = el.querySelector("[data-calc]");
+    var totEl = el.querySelector("[data-tot]");
+
+    function item(){ return {t:"sticker", id:c.id, s:size.id, q:q}; }
+    function paint(){
+      var per = !!size.per;
+      qtyEl.hidden = per;
+      qin.hidden = !per;
+      if (per) qin.value = q; else qtyEl.textContent = q;
+      var tot = sizeTotal(size, q);
+      totEl.textContent = money(tot);
+      if (per){
+        var extra = size.price * Math.max(0, q - 15);
+        calcEl.innerHTML = '15 ستيكرة = ' + sizeById.s15.price + ' ' + CUR + ' · كل ستيكرة زيادة ' + size.price + ' ' + CUR +
+          '<br>' + sizeById.s15.price + ' + ' + extra + ' = ' + money(tot);
+      } else if (q > 1){
+        calcEl.textContent = q + ' باكدج × ' + size.price + ' ' + CUR + ' = ' + money(tot);
+      } else {
+        calcEl.textContent = '';
+      }
+      el.querySelectorAll("[data-size]").forEach(function(b){
+        b.setAttribute("aria-pressed", String(b.getAttribute("data-size") === size.id));
+      });
+    }
+    el.querySelectorAll("[data-size]").forEach(function(b){
+      b.addEventListener("click", function(){
+        size = sizeById[b.getAttribute("data-size")];
+        q = size.per ? 16 : 1;
+        paint();
+      });
+    });
+    qin.addEventListener("input", function(){
+      var v = parseInt(qin.value, 10);
+      if (!isNaN(v) && v >= size.min){ q = v; paint(); }
+    });
+    qin.addEventListener("change", function(){
+      var v = parseInt(qin.value, 10);
+      if (isNaN(v) || v < size.min) v = size.min;
+      q = v; paint();
+    });
+    el.querySelectorAll("[data-d]").forEach(function(b){
+      b.addEventListener("click", function(){
+        q = Math.max(size.min, q + parseInt(b.getAttribute("data-d"), 10));
+        paint();
+      });
+    });
+    el.querySelector("[data-add]").addEventListener("click", function(){ addToCart(item()); });
+    el.querySelector("[data-buy]").addEventListener("click", function(){ addToCart(item()); openCheckout(); });
+    el.querySelector(".media").addEventListener("click", function(e){
+      if (e.target.closest(".zoom")){ openViewer(c.img, "ستيكرات " + c.ar); return; }
+      var h = el.getAttribute("data-href");
+      if (h){ location.href = h; return; }
+      openViewer(c.img, "ستيكرات " + c.ar);
+    });
+    paint();
+    return el;
+  }
+
+  /* ---------- poster card ---------- */
+  function posterCard(p, href){
+    var el = document.createElement("article");
+    el.className = "card reveal";
+    el.setAttribute("data-search", (p.ar + " " + p.en + " فريم").toLowerCase());
+    if (href) el.setAttribute("data-href", href);
+    el.innerHTML =
+      '<div class="media"><img src="' + imgSrc(p.img) + '" alt="' + p.alt + '" loading="lazy"><span class="tag">بتصميمك</span>' +
+        '<button class="zoom" type="button" aria-label="كبّر صورة الفريم">⤢</button></div>' +
+      '<div class="body">' +
+        '<div class="name"><h3>' + p.ar + '</h3><p class="en">' + p.en + '</p></div>' +
+        '<div class="price">' + p.price + ' ' + CUR + '</div>' +
+        '<p class="note"><b>بتصميمك أنت.</b> بترفع صورتك في صفحة الطلب، وبتوصلنا مع الأوردر.</p>' +
+        '<div class="qty">' +
+          '<button type="button" data-d="-1" aria-label="قلل الكمية">−</button>' +
+          '<span class="val" data-qty>1</span>' +
+          '<button type="button" data-d="1" aria-label="زود الكمية">+</button>' +
+          '<span class="tot" data-tot>' + money(p.price) + '</span>' +
+        '</div>' +
+        '<div class="acts2">' +
+          '<button class="btn solid sm" type="button" data-buy>اطلب دلوقتي</button>' +
+          '<button class="add" type="button" data-add>ضيف للسلة</button>' +
+        '</div>' +
+      '</div>';
+
+    var q = 1;
+    var qtyEl = el.querySelector("[data-qty]");
+    var totEl = el.querySelector("[data-tot]");
+    function item(){ return {t:"poster", id:p.id, q:q}; }
+    function paint(){
+      qtyEl.textContent = q;
+      totEl.textContent = money(p.price * q);
+    }
+    el.querySelectorAll("[data-d]").forEach(function(b){
+      b.addEventListener("click", function(){
+        q = Math.max(1, q + parseInt(b.getAttribute("data-d"), 10));
+        paint();
+      });
+    });
+    el.querySelector("[data-add]").addEventListener("click", function(){ addToCart(item()); });
+    el.querySelector("[data-buy]").addEventListener("click", function(){ addToCart(item()); openCheckout(); });
+    el.querySelector(".media").addEventListener("click", function(e){
+      if (e.target.closest(".zoom")){ openViewer(p.img, p.ar); return; }
+      var h = el.getAttribute("data-href");
+      if (h){ location.href = h; return; }
+      openViewer(p.img, p.ar);
+    });
+    paint();
+    return el;
+  }
+
+  /* ---------- image viewer ---------- */
+  function openViewer(src, caption){
+    var v = document.getElementById("viewer");
+    if (!v) return;
+    var img = v.querySelector("img");
+    img.src = src;
+    img.alt = caption;
+    v.querySelector(".vcap").textContent = caption;
+    v.classList.add("on");
+    document.body.style.overflow = "hidden";
+  }
+  function closeViewer(){
+    var v = document.getElementById("viewer");
+    if (!v) return;
+    v.classList.remove("on");
+    document.body.style.overflow = "";
+    var img = v.querySelector("img");
+    if (img) img.removeAttribute("src");
+  }
+  document.addEventListener("click", function(e){
+    var v = document.getElementById("viewer");
+    if (!v || !v.classList.contains("on")) return;
+    if (e.target === v || (e.target.closest && e.target.closest(".vclose"))) closeViewer();
+  });
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeViewer(); });
+
+  /* ---------- shipping ---------- */
+  var shipGrid = document.getElementById("shipGrid");
+  var shipPick = document.getElementById("shipPick");
+  var regionSel = document.getElementById("regionSel");
+
+  REGIONS.forEach(function(r){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "region reveal";
+    b.setAttribute("data-region", r.id);
+    b.setAttribute("aria-pressed", "false");
+    b.innerHTML = '<span class="r-name">' + r.ar + '</span><span class="r-fee">' + r.fee +
+                  '<small>' + CUR + '</small></span>';
+    b.addEventListener("click", function(){ setRegion(r.id); });
+    shipGrid.appendChild(b);
+
+    var o = document.createElement("option");
+    o.value = r.id;
+    o.textContent = r.ar + " · " + money(r.fee);
+    regionSel.appendChild(o);
+  });
+
+  function setRegion(id){
+    region = REGIONS.filter(function(r){ return r.id === id; })[0] || null;
+    shipGrid.querySelectorAll("[data-region]").forEach(function(b){
+      b.setAttribute("aria-pressed", String(!!region && b.getAttribute("data-region") === region.id));
+    });
+    regionSel.value = region ? region.id : "";
+    shipPick.innerHTML = region
+      ? 'الشحن لمنطقتك: <b>' + money(region.fee) + '</b> · ' + region.ar
+      : 'لسه مختارتش منطقة. اختار من فوق، أو من جوه السلة، والشحن هيتحسب في صفحة الطلب.';
+    repaintAll();
+  }
+  regionSel.addEventListener("change", function(){ setRegion(regionSel.value); });
+
+  /* ---------- cart ---------- */
+  var cart = [];
+  var bar = document.getElementById("cartbar");
+  var drawer = document.getElementById("drawer");
+  var countEl = document.getElementById("cartCount");
+  var totalEl = document.getElementById("cartTotal");
+  var sumEl = document.getElementById("cartSum");
+  var shipEl = document.getElementById("cartShip");
+  var grandEl = document.getElementById("cartGrand");
+  var linesEl = document.getElementById("cartLines");
+  var imgNote = document.getElementById("imgNote");
+
+  function key(it){ return it.t + ":" + it.id + (it.s ? ":" + it.s : ""); }
+  function subtotal(){ return cart.reduce(function(s, it){ return s + itemPrice(it); }, 0); }
+  function pieces(){ return cart.reduce(function(s, it){ return s + it.q; }, 0); }
+
+  function addToCart(it){
+    var k = key(it);
+    var found = cart.filter(function(x){ return key(x) === k; })[0];
+    if (found) found.q += it.q; else cart.push({t:it.t, id:it.id, s:it.s, q:it.q});
+    repaintAll();
+    bar.classList.add("on");
+    bar.setAttribute("aria-hidden", "false");
+    document.body.style.paddingBottom = "78px";
+  }
+
+  var STORE_KEY = "sticklab.cart.v1";
+  function saveCart(){
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify({
+        cart: cart.map(function(it){ return {t: it.t, id: it.id, s: it.s, q: it.q}; }),
+        region: region ? region.id : ""
+      }));
+    } catch (e) {}
+  }
+  function loadCart(){
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return "";
+      var data = JSON.parse(raw);
+      if (!data || !Array.isArray(data.cart)) return "";
+      var clean = data.cart.filter(function(it){
+        if (!it || !it.t) return false;
+        if (it.t === "sticker") return !!(ALL["sticker:" + it.id] && sizeById[it.s]);
+        if (it.t === "poster") return !!ALL["poster:" + it.id];
+        return false;
+      }).map(function(it){
+        return {t: it.t, id: it.id, s: it.s, q: Math.max(1, parseInt(it.q, 10) || 1)};
+      });
+      if (clean.length) cart = clean;
+      return data.region && REGIONS.filter(function(r){ return r.id === data.region; })[0] ? data.region : "";
+    } catch (e) { return ""; }
+  }
+  function repaintAll(){
+    renderUploads();
+    var coSumEl = document.getElementById("coSum");
+    if (coSumEl) coSumEl.innerHTML = summaryHTML();
+    var sub = subtotal(), n = pieces();
+    countEl.textContent = n ? (n + " قطعة في السلة") : "السلة فاضية";
+    totalEl.textContent = money(sub);
+    sumEl.textContent = money(sub);
+    shipEl.textContent = region ? money(region.fee) : "حسب المنطقة";
+    grandEl.textContent = money(sub + (region ? region.fee : 0));
+    imgNote.hidden = !cart.some(function(it){ return it.t === "poster"; });
+    var startBtn = document.getElementById("startCheckout");
+    if (startBtn){ startBtn.disabled = !cart.length; startBtn.setAttribute("aria-disabled", String(!cart.length)); }
+    var clearBtn = document.getElementById("clearCart");
+    if (clearBtn) clearBtn.hidden = !cart.length;
+    saveCart();
+    if (!cart.length){
+      linesEl.innerHTML = '<p class="empty">لسه مفيش حاجة في السلة. اختار منتج من فوق واضغط «ضيف للسلة».</p>';
+      bar.classList.remove("on");
+      bar.setAttribute("aria-hidden", "true");
+      document.body.style.paddingBottom = "";
+      return;
+    }
+    linesEl.innerHTML = cart.map(function(it, i){
+      var label = itemLabel(it);
+      var meta = it.t === "poster" ? "كاستم · " + itemQtyText(it) : itemQtyText(it);
+      return '<div class="line">' +
+        '<div class="l"><b>' + label + '</b><span>' + meta + '</span>' +
+          '<button class="x" type="button" data-rm="' + i + '" aria-label="شيل من السلة" title="شيل من السلة">' +
+            '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>' +
+            '<span>شيل من السلة</span></button></div>' +
+        '<div class="r">' +
+          '<div class="q"><button type="button" data-m="' + i + '" data-d="-1" aria-label="قلل">−</button>' +
+            '<span>' + it.q + '</span>' +
+            '<button type="button" data-m="' + i + '" data-d="1" aria-label="زود">+</button></div>' +
+          '<span class="p">' + money(itemPrice(it)) + '</span>' +
+        '</div></div>';
+    }).join("");
+    linesEl.querySelectorAll("[data-m]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var i = parseInt(b.getAttribute("data-m"), 10);
+        var it = cart[i];
+        var min = it.t === "sticker" ? sizeById[it.s].min : 1;
+        it.q = Math.max(min, it.q + parseInt(b.getAttribute("data-d"), 10));
+        repaintAll();
+      });
+    });
+    linesEl.querySelectorAll("[data-rm]").forEach(function(b){
+      b.addEventListener("click", function(){
+        cart.splice(parseInt(b.getAttribute("data-rm"), 10), 1);
+        repaintAll();
+      });
+    });
+  }
+
+  function closeDrawer(){ drawer.classList.remove("on"); drawer.setAttribute("aria-hidden", "true"); }
+  document.getElementById("startCheckout").addEventListener("click", function(){
+    closeDrawer(); openCheckout();
+  });
+  document.getElementById("openCart").addEventListener("click", function(){
+    drawer.classList.add("on"); drawer.setAttribute("aria-hidden", "false");
+  });
+  document.getElementById("closeCart").addEventListener("click", closeDrawer);
+  drawer.addEventListener("click", function(e){ if (e.target === drawer) closeDrawer(); });
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeDrawer(); });
+
+  /* ---------- render ---------- */
+  var gs = document.getElementById("gridStickers"), gp = document.getElementById("gridPosters");
+
+  function setHeader(num, title, text){
+    var sec = document.querySelector(SINGLE && SINGLE.t === "poster" ? "#frames .sec-h" : "#stickers .sec-h");
+    if (!sec) return;
+    var n = sec.querySelector(".num"); if (n) n.textContent = num;
+    var h = sec.querySelector("h2");
+    if (h){
+      var h1 = document.createElement("h1");
+      h1.className = h.className;
+      h1.textContent = title;
+      h.replaceWith(h1);
+    }
+    var p = sec.querySelector("p"); if (p) p.textContent = text;
+  }
+  function renderRelated(){
+    var host = document.getElementById("gridRelated"), sec = document.getElementById("related");
+    if (!host || !sec || !SINGLE) return;
+    var pool = [];
+    if (SINGLE.t === "sticker"){
+      STICKERS.forEach(function(c){ if (c.id !== SINGLE.id) pool.push({t:"sticker", o:c}); });
+    } else {
+      POSTERS.forEach(function(p){ if (p.id !== SINGLE.id) pool.push({t:"poster", o:p}); });
+      STICKERS.forEach(function(c){ pool.push({t:"sticker", o:c}); });
+    }
+    var step = Math.max(1, Math.floor(pool.length / 4)), picks = [];
+    for (var i = 0; i < pool.length && picks.length < 4; i += step) picks.push(pool[i]);
+    picks.forEach(function(it){
+      var card = it.t === "sticker" ? stickerCard(it.o, productHref(it.o.id)) : posterCard(it.o, productHref(it.o.id));
+      host.appendChild(card);
+    });
+    sec.hidden = false;
+  }
+
+  if (SINGLE){
+    document.body.classList.add("single");
+    var shopWrap = document.querySelector("#shop .wrap");
+    if (shopWrap && !document.querySelector(".backlink")){
+      var back = document.createElement("a");
+      back.className = "backlink";
+      back.href = "/sticklab/";
+      back.textContent = "→ كل المنتجات";
+      shopWrap.insertBefore(back, shopWrap.firstChild);
+    }
+    if (SINGLE.t === "sticker" && ALL["sticker:" + SINGLE.id]){
+      var sc = ALL["sticker:" + SINGLE.id];
+      gs.appendChild(stickerCard(sc));
+      var fr = document.getElementById("frames"); if (fr) fr.hidden = true;
+      setHeader("STICKER COLLECTION", sc.en, "ستيكرات " + sc.ar + " · اختار حجم الباكدج والسعر بيتحسب على طول.");
+    } else if (SINGLE.t === "poster" && ALL["poster:" + SINGLE.id]){
+      var sp = ALL["poster:" + SINGLE.id];
+      gp.appendChild(posterCard(sp));
+      document.querySelectorAll(".view").forEach(function(v){ v.classList.toggle("on", v.id === "frames"); });
+      var st = document.getElementById("stickers"); if (st) st.hidden = true;
+      setHeader("FRAME", sp.ar, "فريم بصورتك أنت · " + sp.en + " · بترفع الصورة في صفحة الطلب وبتوصلنا مع الأوردر.");
+    }
+    renderRelated();
+  } else {
+    STICKERS.forEach(function(c){ gs.appendChild(stickerCard(c, productHref(c.id))); });
+    POSTERS.forEach(function(p){ gp.appendChild(posterCard(p, productHref(p.id))); });
+  }
+
+  /* ---------- search ---------- */
+  var qInput = document.getElementById("q"), qClear = document.getElementById("qClear"), qEmpty = document.getElementById("qEmpty");
+  function applyFilter(){
+    var term = (qInput.value || "").trim().toLowerCase();
+    var shown = 0;
+    document.querySelectorAll(".view .card").forEach(function(card){
+      var hay = card.getAttribute("data-search") || "";
+      var ok = !term || hay.indexOf(term) > -1;
+      card.hidden = !ok;
+      if (ok) shown++;
+    });
+    qClear.hidden = !term;
+    qEmpty.hidden = !term || shown > 0;
+  }
+  qInput.addEventListener("input", applyFilter);
+  qInput.addEventListener("search", applyFilter);
+  qClear.addEventListener("click", function(){ qInput.value = ""; applyFilter(); qInput.focus(); });
+
+  /* ---------- clear cart ---------- */
+  document.getElementById("clearCart").addEventListener("click", function(){
+    cart = [];
+    repaintAll();
+    closeDrawer();
+  });
+
+  var savedRegion = loadCart();
+  setRegion(savedRegion || null);
+
+
+  if ("IntersectionObserver" in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (!en.isIntersecting) return;
+        var el = en.target;
+        var sibs = Array.prototype.slice.call(el.parentNode.children).filter(function(c){ return c.classList.contains("reveal"); });
+        var i = sibs.indexOf(el);
+        el.style.transitionDelay = (Math.min(i * 0.08, 0.4)) + "s";
+        el.classList.add("in");
+        io.unobserve(el);
+      });
+    }, {rootMargin:"0px 0px -8% 0px", threshold:0.08});
+    document.querySelectorAll(".reveal").forEach(function(el){ io.observe(el); });
+  } else {
+    document.querySelectorAll(".reveal").forEach(function(el){ el.classList.add("in"); });
+  }
+
+
+  /* ---------- checkout ---------- */
+  var DELIVERY = { mode:"email", endpoint:"https://formsubmit.co/ajax/52fbeb0ed730d2a22f163bebff05f587" };
+  var checkout = document.getElementById("checkout");
+  var coForm = document.getElementById("coForm");
+  var coDone = document.getElementById("coDone");
+  var coSum = document.getElementById("coSum");
+  var coSumDone = document.getElementById("coSumDone");
+  var coRef = document.getElementById("coRef");
+  var fRegion = document.getElementById("fRegion");
+
+  REGIONS.forEach(function(r){
+    var o = document.createElement("option");
+    o.value = r.id; o.textContent = r.ar + " · " + money(r.fee);
+    fRegion.appendChild(o);
+  });
+
+  function makeRef(){
+    var d = new Date(), p = function(n){ return (n < 10 ? "0" : "") + n; };
+    var al = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", k = "";
+    for (var i = 0; i < 4; i++) k += al[Math.floor(Math.random() * al.length)];
+    return "SL-" + String(d.getFullYear()).slice(2) + p(d.getMonth() + 1) + p(d.getDate()) + "-" + k;
+  }
+  function summaryHTML(){
+    var sub = subtotal(), fee = region ? region.fee : 0;
+    var rows = cart.map(function(it){
+      return '<div class="r"><span>' + itemLabel(it) + ' · ' + itemQtyText(it) + '</span><b>' + money(itemPrice(it)) + '</b></div>';
+    }).join("");
+    rows += '<div class="r"><span>الشحن' + (region ? " · " + region.ar : "") + '</span><b>' + (region ? money(fee) : "حسب المنطقة") + '</b></div>';
+    rows += '<div class="r tot"><span>الإجمالي</span><b>' + money(sub + fee) + '</b></div>';
+    return rows;
+  }
+  function openCheckout(){
+    if (!cart.length) return;
+    coForm.hidden = false; coDone.hidden = true;
+    coSum.innerHTML = summaryHTML();
+    renderUploads();
+    fRegion.value = region ? region.id : "";
+    checkout.classList.add("on"); checkout.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+    setTimeout(function(){ var f = document.getElementById("fName"); if (f) f.focus(); }, 140);
+  }
+  /* ---------- view switch ---------- */
+  var switchBtns = document.querySelectorAll(".switch [data-view]");
+  switchBtns.forEach(function(b){
+    b.addEventListener("click", function(){
+      var v = b.getAttribute("data-view");
+      switchBtns.forEach(function(x){ x.setAttribute("aria-selected", String(x === b)); });
+      document.querySelectorAll(".view").forEach(function(view){
+        view.classList.toggle("on", view.id === v);
+      });
+      document.querySelectorAll(".view.on .reveal").forEach(function(el){ el.classList.add("in"); });
+      var bar = document.getElementById("topbar");
+      var gap = (bar ? bar.getBoundingClientRect().height : 52) + 18;
+      var head = document.querySelector(".view.on .sec-h") || document.querySelector(".view.on");
+      if (head){
+        var r = head.getBoundingClientRect();
+        if (r.top < gap) window.scrollTo({top: Math.max(0, window.scrollY + r.top - gap), behavior: "smooth"});
+      }
+    });
+  });
+
+  function hasFrame(){ return cart.some(function(it){ return it.t === "poster"; }); }
+
+  function closeCheckout(){
+    checkout.classList.remove("on"); checkout.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+  }
+  document.getElementById("closeCheckout").addEventListener("click", closeCheckout);
+  checkout.addEventListener("click", function(e){ if (e.target === checkout) closeCheckout(); });
+  document.getElementById("coAgain").addEventListener("click", function(){ closeCheckout(); });
+
+  function wrapOf(el){ return el.parentNode; }
+  function bad(el, on){ wrapOf(el).classList.toggle("bad", !!on); }
+  function validate(){
+    var ok = true;
+    var name = document.getElementById("fName"), phone = document.getElementById("fPhone"),
+        addr = document.getElementById("fAddr"), reg = fRegion;
+    var nameOk = name.value.trim().length >= 3; bad(name, !nameOk); if (!nameOk) ok = false;
+    var digits = phone.value.replace(/[^0-9]/g, "");
+    var phoneOk = /^01[0125][0-9]{8}$/.test(digits); bad(phone, !phoneOk); if (!phoneOk) ok = false;
+    var addrOk = addr.value.trim().length >= 10; bad(addr, !addrOk); if (!addrOk) ok = false;
+    var regOk = !!reg.value; bad(reg, !regOk); if (!regOk) ok = false;
+    if (hasFrame()){
+      var ins = frameInputs(), missing = 0;
+      ins.forEach(function(inp){
+        var got = !!(inp.files && inp.files.length);
+        inp.parentNode.classList.toggle("bad", !got);
+        if (!got) missing++;
+      });
+      var upWrap = document.getElementById("fUploadWrap");
+      if (upWrap) upWrap.classList.toggle("bad", missing > 0);
+      if (missing || !ins.length) ok = false;
+    }
+    return ok;
+  }
+  ["fName","fPhone","fAddr"].forEach(function(id){
+    document.getElementById(id).addEventListener("input", function(){ bad(this, false); });
+  });
+  fRegion.addEventListener("change", function(){ bad(this, false); setRegion(this.value); coSum.innerHTML = summaryHTML(); });
+
+  function frameInputs(){ return [].slice.call(document.querySelectorAll("#fUploadList input[type=file]")); }
+  function slotKey(it, k){ return (it.t === "poster" ? "poster:" + it.id : "item:" + it.id) + "#" + k; }
+  function renderUploads(){
+    var wrap = document.getElementById("fUploadWrap"), list = document.getElementById("fUploadList");
+    if (!wrap || !list) return;
+    var slots = [];
+    cart.forEach(function(it){
+      if (it.t !== "poster") return;
+      var label = itemLabel(it);
+      for (var k = 1; k <= it.q; k++) slots.push({key: slotKey(it, k), label: label + (it.q > 1 ? " · " + k : "")});
+    });
+    var existing = {};
+    [].slice.call(list.children).forEach(function(node){ existing[node.getAttribute("data-key")] = node; });
+    slots.forEach(function(slot, i){
+      var node = existing[slot.key];
+      if (node){
+        node.querySelector("label").textContent = slot.label;
+        delete existing[slot.key];
+      } else {
+        node = document.createElement("div");
+        node.className = "f upload";
+        node.setAttribute("data-key", slot.key);
+        node.innerHTML = '<label></label><input name="attachment' + (i + 1) + '" type="file" accept="image/*">' +
+          '<span class="err">لازم ترفع صورة الفريم ده.</span>';
+        node.querySelector("label").textContent = slot.label;
+        var inp = node.querySelector("input");
+        inp.id = "fFile-" + slot.key.replace(/[^a-z0-9]/gi, "");
+        node.querySelector("label").setAttribute("for", inp.id);
+        inp.addEventListener("change", function(){
+          node.classList.remove("bad");
+          var all = frameInputs().every(function(x){ return x.files && x.files.length; });
+          if (all) wrap.classList.remove("bad");
+        });
+      }
+      list.appendChild(node);
+    });
+    Object.keys(existing).forEach(function(k){ var n = existing[k]; if (n.parentNode) n.parentNode.removeChild(n); });
+    // keep field names unique and in order
+    frameInputs().forEach(function(inp, i){ inp.name = "attachment" + (i + 1); });
+    wrap.hidden = !slots.length;
+    if (!slots.length) wrap.classList.remove("bad");
+  }
+  function fErr(msg){
+    var wrap = document.getElementById("fUploadWrap");
+    if (!wrap) return;
+    var err = wrap.querySelector(".up-err");
+    if (err) err.textContent = msg || "لازم ترفع صورة لكل فريم في الأوردر.";
+    wrap.classList.toggle("bad", !!msg);
+  }
+  function shrinkTo(inp, file, cb){
+    if (typeof DataTransfer === "undefined" || typeof URL === "undefined" || !URL.createObjectURL) return cb(file);
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function(){
+      var max = 2000, w = img.width, h = img.height;
+      if (w > max || h > max){ var k = Math.min(max / w, max / h); w = Math.round(w * k); h = Math.round(h * k); }
+      var c = document.createElement("canvas"); c.width = w; c.height = h;
+      try { c.getContext("2d").drawImage(img, 0, 0, w, h); } catch (e) { URL.revokeObjectURL(url); return cb(file); }
+      c.toBlob(function(b){
+        URL.revokeObjectURL(url);
+        if (!b) return cb(file);
+        try {
+          var dt = new DataTransfer();
+          dt.items.add(new File([b], "frame.jpg", {type: "image/jpeg"}));
+          inp.files = dt.files;
+          cb(true);
+        } catch (e) { cb(false); }
+      }, "image/jpeg", 0.85);
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); cb(false); };
+    img.src = url;
+  }
+  function prepareFrameFiles(cb){
+    var ins = frameInputs(), i = 0;
+    (function step(){
+      if (i >= ins.length){
+        var total = 0;
+        ins.forEach(function(x){ total += (x.files && x.files[0]) ? x.files[0].size : 0; });
+        return cb(total <= 9 * 1024 * 1024);
+      }
+      var inp = ins[i++], file = inp.files && inp.files[0];
+      if (!file) return cb(false);
+      if (file.size <= 4 * 1024 * 1024) return step();
+      shrinkTo(inp, file, function(){ step(); });
+    })();
+  }
+  function sendWithFile(o){
+    var ins = frameInputs();
+    var form = document.createElement("form");
+    form.method = "POST";
+    form.action = DELIVERY.endpoint.replace("/ajax/", "/");
+    form.enctype = "multipart/form-data";
+    form.target = "slSink";
+    form.style.display = "none";
+    var fields = {
+      _subject: "طلب جديد " + o.ref + " · " + o.total + " ج.م",
+      _template: "table",
+      _captcha: "false",
+      "رقم الطلب": o.ref,
+      "التاريخ": o.created,
+      "الاسم": o.name,
+      "الموبايل": o.phone,
+      "المنطقة": o.region,
+      "العنوان": o.address,
+      "المنتجات": o.items.map(function(i){ return i.desc; }).join(" | "),
+      "المنتجات (ج.م)": o.subtotal,
+      "الشحن (ج.م)": o.shipping,
+      "الإجمالي (ج.م)": o.total,
+      "عدد الصور": ins.length,
+      "ملاحظة": (o.note ? o.note + " · " : "") + (ins.length > 1 ? "مع الأوردر " + ins.length + " صور فريمات" : "مع الأوردر صورة الفريم")
+    };
+    Object.keys(fields).forEach(function(k){
+      var i = document.createElement("input");
+      i.type = "hidden"; i.name = k; i.value = fields[k];
+      form.appendChild(i);
+    });
+    ins.forEach(function(inp){ form.appendChild(inp); });
+    document.body.appendChild(form);
+    form.submit();
+  }
+
+  function orderPayload(){
+    return {
+      ref: makeRef(),
+      created: new Date().toISOString(),
+      name: document.getElementById("fName").value.trim(),
+      phone: document.getElementById("fPhone").value.replace(/[^0-9]/g, ""),
+      address: document.getElementById("fAddr").value.trim(),
+      note: document.getElementById("fNote").value.trim(),
+      region: region ? region.ar : "",
+      shipping: region ? region.fee : 0,
+      items: cart.map(function(it){ return { item: itemLabel(it), qty: it.q, desc: itemLabel(it) + " · " + itemQtyText(it), price: itemPrice(it) }; }),
+      subtotal: subtotal(),
+      total: subtotal() + (region ? region.fee : 0)
+    };
+  }
+  function orderText(o){
+    var lines = ["طلب جديد من الموقع · " + o.ref, "", o.name, o.phone, o.region, o.address];
+    if (o.note) lines.push("ملاحظة: " + o.note);
+    lines.push("");
+    cart.forEach(function(it){ lines.push(itemLine(it)); });
+    lines.push("", "المنتجات: " + money(o.subtotal), "الشحن: " + money(o.shipping), "الإجمالي: " + money(o.total));
+    return lines.join("\n");
+  }
+  function showDone(o){
+    coRef.textContent = o.ref;
+    coSumDone.innerHTML = summaryHTML();
+    coForm.hidden = true; coDone.hidden = false;
+  }
+  document.getElementById("orderForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    if (!cart.length){ closeCheckout(); return; }
+    if (!validate()) return;
+    var o = orderPayload();
+    var btn = document.getElementById("placeOrder");
+    btn.disabled = true; btn.textContent = "بنسجل الطلب...";
+    function done(){
+      btn.disabled = false; btn.textContent = "أكد الطلب";
+      showDone(o);
+      cart = []; repaintAll();
+      document.body.style.overflow = "hidden";
+    }
+    if (hasFrame() && DELIVERY.mode === "email"){
+      prepareFrameFiles(function(okAll){
+        if (!okAll){
+          btn.disabled = false; btn.textContent = "أكد الطلب";
+          fErr("الصور كبيرة أوي. خلي مجموع الصور أقل من 9 ميجا.");
+          return;
+        }
+        fErr("");
+        sendWithFile(o);
+        setTimeout(done, 1800);
+      });
+      return;
+    }
+    if (DELIVERY.mode === "email" && DELIVERY.endpoint){
+      var payload = {
+        _subject: "طلب جديد " + o.ref + " · " + o.total + " ج.م",
+        _template: "table",
+        "رقم الطلب": o.ref,
+        "التاريخ": o.created,
+        "الاسم": o.name,
+        "الموبايل": o.phone,
+        "المنطقة": o.region,
+        "العنوان": o.address,
+        "المنتجات": o.items.map(function(i){ return i.desc; }).join(" | "),
+        "المنتجات (ج.م)": o.subtotal,
+        "الشحن (ج.م)": o.shipping,
+        "الإجمالي (ج.م)": o.total,
+        "ملاحظة": o.note || "-"
+      };
+      fetch(DELIVERY.endpoint, {
+        method: "POST",
+        headers: {"Content-Type": "application/json", "Accept": "application/json"},
+        body: JSON.stringify(payload)
+      }).then(done).catch(done);
+    } else {
+      setTimeout(done, 300);
+    }
+  });
+
+  var top = document.getElementById("topbar");
+  function onScroll(){ top.classList.toggle("stuck", window.scrollY > 24); }
+  window.addEventListener("scroll", onScroll, {passive:true});
+  onScroll();
+})();
