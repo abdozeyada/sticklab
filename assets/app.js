@@ -287,7 +287,7 @@
       });
     });
     el.querySelector("[data-add]").addEventListener("click", function(){ addToCart(item()); });
-    el.querySelector("[data-buy]").addEventListener("click", function(){ buyNow(item()); });
+    el.querySelector("[data-buy]").addEventListener("click", function(){ addToCart(item()); openCheckout(); });
     el.querySelector(".media").addEventListener("click", function(e){
       if (e.target.closest(".zoom")){ openViewer(imgSrc(c.img), "ستيكرات " + c.ar); return; }
       var h = el.getAttribute("data-href");
@@ -338,7 +338,7 @@
       });
     });
     el.querySelector("[data-add]").addEventListener("click", function(){ addToCart(item()); });
-    el.querySelector("[data-buy]").addEventListener("click", function(){ buyNow(item()); });
+    el.querySelector("[data-buy]").addEventListener("click", function(){ addToCart(item()); openCheckout(); });
     el.querySelector(".media").addEventListener("click", function(e){
       if (e.target.closest(".zoom")){ openViewer(imgSrc(p.img), p.ar); return; }
       var h = el.getAttribute("data-href");
@@ -399,7 +399,7 @@
       });
     });
     el.querySelector("[data-add]").addEventListener("click", function(){ addToCart(item()); });
-    el.querySelector("[data-buy]").addEventListener("click", function(){ buyNow(item()); });
+    el.querySelector("[data-buy]").addEventListener("click", function(){ addToCart(item()); openCheckout(); });
     el.querySelector(".media").addEventListener("click", function(e){
       if (e.target.closest(".zoom")){ openViewer(imgSrc(r.img), r.ar); return; }
       var h = el.getAttribute("data-href");
@@ -457,7 +457,7 @@
       b.addEventListener("click", function(){ q = Math.max(1, q + parseInt(b.getAttribute("data-d"), 10)); paint(); });
     });
     el.querySelector("[data-add]").addEventListener("click", function(){ addToCart(item()); });
-    el.querySelector("[data-buy]").addEventListener("click", function(){ buyNow(item()); });
+    el.querySelector("[data-buy]").addEventListener("click", function(){ addToCart(item()); openCheckout(); });
     el.querySelector(".media").addEventListener("click", function(e){
       if (e.target.closest(".zoom")){ openViewer(imgSrc(st.img), st.ar); return; }
       var h = el.getAttribute("data-href");
@@ -542,15 +542,9 @@
     return url;
   }
   /* اطلب دلوقتي من كارت أو من صفحة المنتج: يفتح واتساب بالتصميم والمقاس والسعر */
-  function buyNow(it){
-    return waSend([
-      "عايز أطلب التصميم ده من ستيك لاب:",
-      "",
-      itemLine(it),
-      "لينك التصميم: " + itemUrl(it),
-      "",
-      "ابعتلي اسمك وعنوانك (المحافظة، المدينة، الشارع، رقم العمارة) وأنا أأكد الطلب والشحن."
-    ].join("\n"));
+  /* لينك استفسار على واتساب: للتواصل بس، مش طريق للأوردر */
+  function waAsk(text){
+    return "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(text);
   }
 
   /* ---------- cart ---------- */
@@ -1065,15 +1059,6 @@
     rows += '<div class="r tot"><span>الإجمالي</span><b>' + money(sub - disc + fee) + '</b></div>';
     return rows;
   }
-  var waOrderBtn = document.getElementById("waOrder");
-  if (waOrderBtn) waOrderBtn.addEventListener("click", function(){
-    if (!cart.length) return;
-    var o = orderPayload(), txt = orderText(o);
-    if (!o.name || !o.address){
-      txt += "\n\nابعتلي اسمك وعنوانك (المحافظة، المدينة، الشارع، رقم العمارة) وأنا أأكد الطلب والشحن.";
-    }
-    waSend(txt);
-  });
   function openCheckout(){
     if (!cart.length) return;
     coForm.hidden = false; coDone.hidden = true;
@@ -1395,7 +1380,7 @@
     var o = orderPayload();
     var frames = hasFrame();
     var frameFiles = frames ? frameInputs() : [];
-    var waHref = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(orderText(o));
+    var waHref = waAsk("استفسار عن أوردر " + o.ref);
     /* التأكيد بيظهر على طول. الإرسال بيتم في الخلفية والعميل مش مستني حاجة. */
     showDone(o);
     var coWa = document.getElementById("coWa");
@@ -1407,7 +1392,7 @@
       relay(frames ? "الطلب اتسجل ✓ · صور الفريمات اتبعتت معاه" : "الطلب اتسجل ✓");
     }
     function notYet(){
-      relay("لسه ماجاش عندنا. اضغط «ابعت نسخة على واتساب» تحت وابعته على طول، أو جرّب تاني بعد شوية.");
+      relay("لسه ماجاش عندنا. جرّب تاني بعد شوية، أو كلّمنا على 01125874154 لو مستعجل.");
       if (coWa) coWa.classList.add("flash");
     }
     function startRelay(withPhotos){
