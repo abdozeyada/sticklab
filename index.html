@@ -884,7 +884,7 @@
 
 
   /* ---------- checkout ---------- */
-  var DELIVERY = { mode:"whatsapp", endpoint:"" };   /* "email" + endpoint once he picks a service */
+  var DELIVERY = { mode:"email", endpoint:"https://formsubmit.co/ajax/abdozeyadam@gmail.com" };
   var checkout = document.getElementById("checkout");
   var coForm = document.getElementById("coForm");
   var coDone = document.getElementById("coDone");
@@ -992,10 +992,25 @@
       document.body.style.overflow = "hidden";
     }
     if (DELIVERY.mode === "email" && DELIVERY.endpoint){
+      var payload = {
+        _subject: "طلب جديد " + o.ref + " · " + o.total + " ج.م",
+        _template: "table",
+        "رقم الطلب": o.ref,
+        "التاريخ": o.created,
+        "الاسم": o.name,
+        "الموبايل": o.phone,
+        "المنطقة": o.region,
+        "العنوان": o.address,
+        "المنتجات": o.items.map(function(i){ return i.item + " × " + i.qty; }).join(" | "),
+        "المنتجات (ج.م)": o.subtotal,
+        "الشحن (ج.م)": o.shipping,
+        "الإجمالي (ج.م)": o.total,
+        "ملاحظة": o.note || "-"
+      };
       fetch(DELIVERY.endpoint, {
         method: "POST",
         headers: {"Content-Type": "application/json", "Accept": "application/json"},
-        body: JSON.stringify(o)
+        body: JSON.stringify(payload)
       }).then(done).catch(done);
     } else {
       setTimeout(done, 300);
