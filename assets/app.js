@@ -1432,6 +1432,21 @@
     coSumDone.innerHTML = summaryHTML();
     coForm.hidden = true; coDone.hidden = false;
   }
+  /* سطر بيظهر تحت ملخص الطلب في شاشة التأكيد، لما السيرفر يحسب الخصم غير اللي كان على الشاشة */
+  function doneNote(text){
+    if (!coDone) return;
+    var el = document.getElementById("coCouponNote");
+    if (!text){ if (el && el.parentNode) el.parentNode.removeChild(el); return; }
+    if (!el){
+      el = document.createElement("p");
+      el.id = "coCouponNote";
+      el.className = "deposit";
+      var anchor = coSumDone || coDone.querySelector("h3");
+      if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(el, anchor.nextSibling);
+      else coDone.appendChild(el);
+    }
+    el.textContent = text;
+  }
   /* السيرفر هو اللي بيقرر الخصم. لو قال إن الكود خلص (أو اتأكد بعد ما الطلب اتسجل)
      بنظبط الإجمالي اللي على الشاشة، عشان الرقم اللي قدام العميل يبقى هو الصح. */
   function syncDone(o, res){
@@ -1439,11 +1454,11 @@
     var totEl = coSumDone.querySelector(".r.tot");
     var totB = totEl ? totEl.querySelector("b") : null;
     var discRow = coSumDone.querySelector(".r.disc");
+    var code = res.coupon || o.coupon || "";
     if (res.couponState === "expired" || res.couponState === "busy"){
       if (discRow && discRow.parentNode) discRow.parentNode.removeChild(discRow);
       if (totB) totB.textContent = money(res.total);
-      relay("كود " + (res.coupon || o.coupon) + " خلص ومابقاش ينفع، فالطلب اتسجل بالسعر الكامل " +
-        money(res.total) + ". لو محتاج حاجة كلّمنا على واتساب.");
+      doneNote("كود " + code + " كان خلص قبل ما الطلب يتسجل، فالإجمالي اتحسب بالسعر الكامل " + money(res.total) + ".");
       return;
     }
     if (res.couponState === "applied" && res.discount > 0){
@@ -1451,7 +1466,7 @@
         var row = document.createElement("div");
         row.className = "r disc";
         var a = document.createElement("span");
-        a.textContent = "خصم · " + res.coupon;
+        a.textContent = "خصم · " + code;
         var b = document.createElement("b");
         b.textContent = "− " + money(res.discount);
         row.appendChild(a); row.appendChild(b);
@@ -1459,7 +1474,7 @@
       }
       if (totB) totB.textContent = money(res.total);
       if (!o.discount){
-        relay("الكود " + res.coupon + " اتفعّل · خصم " + money(res.discount) + "، والإجمالي " + money(res.total));
+        doneNote("كود " + code + " اتفعّل · خصم " + money(res.discount) + "، والإجمالي " + money(res.total) + ".");
       }
     }
   }
