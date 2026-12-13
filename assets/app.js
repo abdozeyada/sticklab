@@ -1029,9 +1029,12 @@
   var DELIVERY = { mode:"email", endpoint:"https://formsubmit.co/ajax/52fbeb0ed730d2a22f163bebff05f587" };
   /* أكواد الخصم: {code:"...", pct:10} نسبة، أو {code:"...", amount:25} مبلغ ثابت.
      القايمة فاضية لحد ما الأكواد الحقيقية تتحدد، وأي كود مش موجود فيها بيتراجع على التليفون. */
-  var COUPONS = [{code:"STICK15", pct:15}];
+  var COUPONS = [{code:"STICK15", pct:15}, {code:"FIRST10", pct:10}];
+  /* أكواد عدد استخداماتها محدود: العدّ على السيرفر (Apps Script)، والصفحة
+     مش بتدي خصم غير لما السيرفر يقول الكود لسه شغال. */
+  var LIMITED_CODES = {FIRST10: true};
   var FREE_SHIP = 1400;
-  var coupon = null, couponCode = "";
+  var coupon = null, couponCode = "", couponState = "";
   var checkout = document.getElementById("checkout");
   var coForm = document.getElementById("coForm");
   var coDone = document.getElementById("coDone");
@@ -1192,22 +1195,79 @@
   var fCoupon = document.getElementById("fCoupon"),
       fCouponApply = document.getElementById("fCouponApply"),
       fCouponMsg = document.getElementById("fCouponMsg");
+  function couponMsg(text, bad){
+    if (!fCouponMsg) return;
+    if (!text){ fCouponMsg.hidden = true; fCouponMsg.textContent = ""; return; }
+    fCouponMsg.hidden = false;
+    fCouponMsg.className = bad ? "coupon-msg bad" : "coupon-msg";
+    fCouponMsg.textContent = text;
+  }
+  /* بنسأل السيرفر عن الكود المحدود قبل ما نعرض خصم. مفيش رد = مش بنعرض خصم،
+     والطلب بيكمل عادي والسيرفر هو اللي بيقرر في الآخر. */
+  function askServerCoupon(code, cb){
+    if (!TELEGRAM_URL){ cb(""); return; }
+    var url = TELEGRAM_URL + (TELEGRAM_URL.indexOf("?") > -1 ? "&" : "?") +
+      "action=coupon&code=" + encodeURIComponent(code);
+    var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    var done = false;
+    var timer = setTimeout(function(){ fin(""); }, 8000);
+    function fin(v){
+      if (done) return; done = true; clearTimeout(timer);
+      try { if (ctrl) ctrl.abort(); } catch (e) {}
+      cb(v);
+    }
+    fetch(url, { method: "GET", signal: ctrl ? ctrl.signal : undefined })
+      .then(function(r){ return r.text(); })
+      .then(function(t){
+        var j = null;
+        try { j = JSON.parse(t); } catch (e) {}
+        if (j && j.coupon && typeof j.coupon.valid !== "undefined") fin(j.coupon.valid ? "ok" : "expired");
+        else fin("");
+      })
+      .catch(function(){ fin(""); });
+  }
   function applyCoupon(){
     var code = String(fCoupon.value || "").trim().toUpperCase();
     fCoupon.value = code;
     var hit = findCoupon(code);
     couponCode = code;
-    coupon = hit || null;
+    couponState = "";
     if (!code){
-      fCouponMsg.hidden = true;
-    } else if (hit){
-      fCouponMsg.hidden = false;
-      fCouponMsg.className = "coupon-msg";
-      fCouponMsg.textContent = "الكود " + code + " اتفعّل · " + (hit.pct ? "خصم " + hit.pct + "%" : "خصم " + money(hit.amount));
+      coupon = null;
+      couponMsg("");
+      coSum.innerHTML = summaryHTML();
+      repaintAll();
+      return;
+    }
+    if (hit && LIMITED_CODES[code]){
+      /* كود محدود: مفيش خصم على الشاشة غير لما السيرفر يقول لسه شغال */
+      coupon = null;
+      couponState = "checking";
+      couponMsg("بنراجع الكود...", false);
+      coSum.innerHTML = summaryHTML();
+      repaintAll();
+      askServerCoupon(code, function(state){
+        if (couponCode !== code) return;
+        couponState = state;
+        coupon = (state === "ok") ? hit : null;
+        if (state === "ok"){
+          couponMsg("الكود " + code + " اتفعّل · خصم " + hit.pct + "%", false);
+        } else if (state === "expired"){
+          couponMsg("الكود " + code + " خلص ومابقاش ينفع. الطلب هيكمل بالسعر العادي.", true);
+        } else {
+          couponMsg("الكود " + code + " هيتراجع معاك على التليفون قبل تأكيد الطلب، ولو سليم بيتطبق على الأوردر.", true);
+        }
+        coSum.innerHTML = summaryHTML();
+        repaintAll();
+      });
+      return;
+    }
+    coupon = hit || null;
+    couponState = hit ? "ok" : "";
+    if (hit){
+      couponMsg("الكود " + code + " اتفعّل · " + (hit.pct ? "خصم " + hit.pct + "%" : "خصم " + money(hit.amount)), false);
     } else {
-      fCouponMsg.hidden = false;
-      fCouponMsg.className = "coupon-msg bad";
-      fCouponMsg.textContent = "الكود " + code + " هيتراجع معاك على التليفون قبل تأكيد الطلب، ولو سليم بيتطبق على الأوردر.";
+      couponMsg("الكود " + code + " هيتراجع معاك على التليفون قبل تأكيد الطلب، ولو سليم بيتطبق على الأوردر.", true);
     }
     coSum.innerHTML = summaryHTML();
     repaintAll();
@@ -1372,6 +1432,37 @@
     coSumDone.innerHTML = summaryHTML();
     coForm.hidden = true; coDone.hidden = false;
   }
+  /* السيرفر هو اللي بيقرر الخصم. لو قال إن الكود خلص (أو اتأكد بعد ما الطلب اتسجل)
+     بنظبط الإجمالي اللي على الشاشة، عشان الرقم اللي قدام العميل يبقى هو الصح. */
+  function syncDone(o, res){
+    if (!res || !res.couponState || !coSumDone) return;
+    var totEl = coSumDone.querySelector(".r.tot");
+    var totB = totEl ? totEl.querySelector("b") : null;
+    var discRow = coSumDone.querySelector(".r.disc");
+    if (res.couponState === "expired" || res.couponState === "busy"){
+      if (discRow && discRow.parentNode) discRow.parentNode.removeChild(discRow);
+      if (totB) totB.textContent = money(res.total);
+      relay("كود " + (res.coupon || o.coupon) + " خلص ومابقاش ينفع، فالطلب اتسجل بالسعر الكامل " +
+        money(res.total) + ". لو محتاج حاجة كلّمنا على واتساب.");
+      return;
+    }
+    if (res.couponState === "applied" && res.discount > 0){
+      if (!discRow && totEl && totEl.parentNode){
+        var row = document.createElement("div");
+        row.className = "r disc";
+        var a = document.createElement("span");
+        a.textContent = "خصم · " + res.coupon;
+        var b = document.createElement("b");
+        b.textContent = "− " + money(res.discount);
+        row.appendChild(a); row.appendChild(b);
+        totEl.parentNode.insertBefore(row, totEl);
+      }
+      if (totB) totB.textContent = money(res.total);
+      if (!o.discount){
+        relay("الكود " + res.coupon + " اتفعّل · خصم " + money(res.discount) + "، والإجمالي " + money(res.total));
+      }
+    }
+  }
   var coRelayEl = document.getElementById("coRelay");
   function relay(msg){
     if (!coRelayEl) return;
@@ -1433,14 +1524,15 @@
       return copy;
     });
   }
+  /* بيرجع رد السيرفر زي ما هو (أو null)، عشان نعرف هو حسب الخصم إزاي */
   function postTelegram(o){
-    if (!TELEGRAM_URL) return Promise.resolve(false);
+    if (!TELEGRAM_URL) return Promise.resolve(null);
     var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
     return new Promise(function(resolve){
       var settled = false, timer = setTimeout(function(){
         if (settled) return; settled = true;
         try { if (ctrl) ctrl.abort(); } catch (e) {}
-        resolve(false);
+        resolve(null);
       }, 15000);
       function fin(v){ if (settled) return; settled = true; clearTimeout(timer); resolve(v); }
       fetch(TELEGRAM_URL, {
@@ -1449,8 +1541,8 @@
         body: JSON.stringify(o),
         signal: ctrl ? ctrl.signal : undefined
       }).then(function(r){ return r.text(); })
-        .then(function(t){ var j = null; try { j = JSON.parse(t); } catch (e) {} fin(!!(j && j.ok)); })
-        .catch(function(){ fin(false); });
+        .then(function(t){ var j = null; try { j = JSON.parse(t); } catch (e) {} fin(j); })
+        .catch(function(){ fin(null); });
     });
   }
   function postOrder(o){
@@ -1532,11 +1624,12 @@
       if (includePhotos){
         try { sendWithFile(o, frameFiles); } catch (e) {}
       }
-      var tg = withPhotos(o, frameFiles).then(function(payload){ return postTelegram(payload); });
+      var tg = withPhotos(o, frameFiles).then(function(payload){ return postTelegram(payload); })
+        .then(function(res){ syncDone(o, res); return res; });
       if (DELIVERY.mode === "email" && DELIVERY.endpoint){
         postOrder(o).then(function(){ sent(); })
           .catch(function(){
-            tg.then(function(ok){ if (ok) sent(); else notYet(); });
+            tg.then(function(res){ if (res && res.ok) sent(); else notYet(); });
           });
       } else {
         tg.then(function(){ sent(); });
